@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>飯店客訴急救站</title>
+<meta name="claude:search" content="A hotel Chinese classroom game about housekeeping amenities and guest complaint handling. Students walk down a hotel corridor, open room doors to play sorting, matching, fill-in-the-blank and ordering rounds, then solve guest complaint scenarios step by step while a satisfaction meter rises or falls. Includes a scenario card draw with a role-play timer and rubric. Traditional Chinese with pinyin and English hints.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f8f5ef,#0d1712);--card:light-dark(#ffffff,#15231c);--ink:light-dark(#1b241f,#ece7dc);--mut:light-dark(#5d665f,#a9b2a9);
+--g:light-dark(#1d4634,#2b6a4e);--gd:light-dark(#163828,#0a140f);--o:light-dark(#b4530f,#e07a33);--line:light-dark(#e3ddd2,#2a3a31);
+--ok:light-dark(#237a49,#4cc287);--bad:light-dark(#b8322a,#ff7a6e);--okbg:light-dark(#e4f3ea,#143424);--badbg:light-dark(#fbe7e4,#3a1714)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Noto Serif TC","Songti TC",serif;line-height:1.1;margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--o);outline-offset:2px}
+.band{padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+header{background:var(--gd);color:#f3efe6;padding-block:14px}
+header .wrap{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between}
+.brand{font-size:14px;color:#d8cdb8}
+.brand b{color:#fff;font-weight:700}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.tog{min-height:44px;padding:0 14px;border-radius:22px;border:1px solid #6d8a79;background:transparent;color:#f3efe6;font-size:15px}
+.tog[aria-pressed=true]{background:#f3efe6;color:#163828;border-color:#f3efe6}
+.score{font-size:15px;color:#f0c58e;font-weight:700;padding:0 4px}
+/* corridor */
+#hall{background:var(--g);color:#f6f1e7;padding-block:clamp(26px,4vw,52px) 0}
+#hall h1{font-size:clamp(32px,5vw,50px);color:#fff}
+#hall .sub{margin:10px 0 0;color:#d9e5dc;max-width:62ch}
+#hall .sub .py,#hall .sub .en{color:#b9cdbf}
+.doors{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:22px 18px;margin-top:28px;padding-bottom:0;align-items:end}
+.door{position:relative;border:0;padding:0;background:none;text-align:center;display:flex;flex-direction:column;align-items:stretch}
+.leaf{position:relative;height:230px;border-radius:10px 10px 0 0;background:linear-gradient(90deg,#5b3820,#7a4d2c 55%,#6a4226);box-shadow:inset 0 0 0 6px #4a2d19,0 -2px 0 #3f2615;padding:16px 12px 0;display:flex;flex-direction:column;align-items:center;gap:8px;transition:transform .15s}
+.leaf::before{content:"";position:absolute;inset:60px 18px 18px;border:2px solid rgba(0,0,0,.22);border-radius:6px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)}
+.leaf::after{content:"";position:absolute;right:16px;top:128px;width:10px;height:30px;border-radius:5px;background:linear-gradient(#f0d08a,#a8792e)}
+.door:hover .leaf,.door:focus-visible .leaf{transform:translateY(-4px)}
+.plate{position:relative;z-index:1;background:linear-gradient(#e8cd8e,#b8913f);color:#3a2610;font-weight:700;border-radius:6px;padding:2px 12px;font-size:15px;letter-spacing:.04em}
+.dname{position:relative;z-index:1;color:#fff8ea;font-weight:700;font-size:17px;line-height:1.3;margin-top:4px}
+.dname small{display:block;font-weight:400;font-size:13px;color:#e6d3b9}
+.stars{position:relative;z-index:1;color:#f2c14e;font-size:15px;letter-spacing:2px;min-height:22px}
+.hang{position:absolute;z-index:2;left:14px;top:96px;background:var(--o);color:#fff;font-size:13px;padding:4px 8px 6px;border-radius:4px;transform:rotate(-6deg);box-shadow:0 2px 4px rgba(0,0,0,.3)}
+.door.main .leaf{background:linear-gradient(90deg,#8a3d0e,#b4530f 55%,#97450f);box-shadow:inset 0 0 0 6px #6c300a}
+.floor{height:26px;background:linear-gradient(#123024,#0d2219);margin-top:0}
+/* stage */
+#stage{padding-block:28px 60px}
+.top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:14px}
+.back{min-height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--line);background:var(--card)}
+.room{color:var(--o);font-weight:700;font-size:15px}
+#stage h2{font-size:clamp(28px,4vw,40px);color:var(--g)}
+:root[data-theme=dark] #stage h2{color:#cfe3d6}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) #stage h2{color:#cfe3d6}}
+.intro{margin:8px 0 18px;color:var(--mut);max-width:70ch}
+.bar{height:10px;background:var(--line);border-radius:5px;overflow:hidden;margin:6px 0 18px}
+.bar i{display:block;height:100%;background:var(--o);transition:width .3s}
+.zh{display:block}
+.py{display:block;font-size:14px;color:var(--o);font-weight:500}
+.en{display:block;font-size:14px;color:var(--mut)}
+body.nopy .py,body.noen .en{display:none}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.pool{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:18px;min-height:56px}
+.chip{min-height:48px;padding:8px 14px;border-radius:12px;border:2px solid var(--line);background:var(--card);text-align:left;font-size:17px}
+.chip.on{border-color:var(--o);box-shadow:0 0 0 3px color-mix(in srgb,var(--o) 30%,transparent)}
+.chip.ok{border-color:var(--ok);background:var(--okbg)}
+.chip.gone{opacity:.35;pointer-events:none}
+.bins{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:14px}
+.bin{min-height:120px;border-radius:14px;border:2px dashed var(--g);background:var(--card);padding:14px;text-align:left;display:flex;flex-direction:column;gap:10px}
+.bin b{font-size:18px}
+.got{display:flex;flex-wrap:wrap;gap:6px}
+.mini{background:var(--okbg);color:var(--ok);border-radius:8px;padding:3px 9px;font-size:15px;font-weight:500}
+.mini i{font-style:normal;color:var(--mut);font-size:13px;margin-left:6px}
+.shake{animation:sh .35s}
+@keyframes sh{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+@media(prefers-reduced-motion:reduce){.shake{animation:none}.leaf,.bar i,.meter i{transition:none}}
+.bad{border-color:var(--bad)!important;background:var(--badbg)!important}
+#msg{min-height:28px;margin:14px 0 0;font-weight:500}
+#msg.good{color:var(--ok)}#msg.no{color:var(--bad)}
+.q{font-size:22px;font-weight:700;margin-bottom:14px}
+.q .py,.q .en{font-weight:400}
+.opts{display:grid;gap:10px}
+.opt{min-height:52px;padding:10px 16px;border-radius:12px;border:2px solid var(--line);background:var(--card);text-align:left;font-size:18px}
+.opt:hover{border-color:var(--o)}
+.opt[disabled]{cursor:default}
+.opt.ok{border-color:var(--ok);background:var(--okbg)}
+.fb{margin-top:14px;padding:14px 16px;border-radius:12px;background:var(--okbg);border-left:5px solid var(--ok)}
+.fb.no{background:var(--badbg);border-left-color:var(--bad)}
+.next{min-height:48px;padding:0 22px;border-radius:24px;border:0;background:var(--o);color:#fff;font-weight:700;font-size:17px;margin-top:16px}
+.say{min-height:40px;padding:0 14px;border-radius:20px;border:1px solid var(--g);background:transparent;color:var(--g);font-size:14px;margin-left:6px;vertical-align:middle}
+:root[data-theme=dark] .say{color:#cfe3d6;border-color:#cfe3d6}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.cols>div{display:grid;gap:10px;align-content:start}
+.sent{font-size:clamp(20px,3vw,26px);line-height:1.9}
+.blank{display:inline-block;min-width:3.2em;border-bottom:3px solid var(--o);text-align:center;padding:0 4px;color:var(--o);font-weight:700}
+.blank.f{color:var(--ok);border-color:var(--ok)}
+.placed{display:grid;gap:8px;margin-bottom:16px;counter-reset:n}
+.step{display:flex;gap:12px;align-items:center;padding:10px 14px;border-radius:12px;background:var(--okbg)}
+.step::before{counter-increment:n;content:counter(n);flex:none;width:32px;height:32px;border-radius:50%;background:var(--g);color:#fff;display:grid;place-items:center;font-weight:700}
+.result{text-align:center;padding:30px 16px}
+.result .big{font-size:48px;color:#e0a72a;letter-spacing:6px}
+/* scenario */
+.scene{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:18px}
+@media(max-width:760px){.scene{grid-template-columns:1fr}.cols{grid-template-columns:1fr}}
+.guest{background:var(--g);color:#f3efe6;border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:12px}
+.guest .py{color:#f0c58e}.guest .en{color:#c7d7cc}
+.tag{display:inline-block;background:var(--o);color:#fff;border-radius:6px;padding:2px 10px;font-size:14px;font-weight:700}
+.face{width:86px;height:86px}
+.meter{height:14px;border-radius:7px;background:rgba(255,255,255,.18);overflow:hidden}
+.meter i{display:block;height:100%;background:linear-gradient(90deg,#e0583a,#f2c14e,#58c389);transition:width .4s}
+.sop{display:flex;flex-wrap:wrap;gap:6px}
+.sop span{font-size:13px;padding:4px 10px;border-radius:14px;border:1px solid var(--line);color:var(--mut)}
+.sop span.on{background:var(--o);border-color:var(--o);color:#fff}
+.sop span.dn{background:var(--okbg);color:var(--ok);border-color:transparent}
+.dlg{display:grid;gap:10px;margin-top:6px}
+.dlg p{margin:0;padding:10px 14px;border-radius:12px;background:var(--bg);border:1px solid var(--line)}
+.dlg b{color:var(--o)}
+/* role play */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.card.used{opacity:.45}
+.drawn{background:var(--g);color:#f3efe6;border-radius:18px;padding:22px;margin-bottom:16px}
+.drawn .py{color:#f0c58e}.drawn .en{color:#c7d7cc}
+.drawn h3{font-size:clamp(26px,4vw,36px);color:#fff;margin:6px 0 10px}
+.clock{font-size:clamp(48px,9vw,88px);font-weight:700;font-variant-numeric:tabular-nums;color:var(--o);line-height:1}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn{min-height:46px;padding:0 18px;border-radius:23px;border:2px solid var(--g);background:var(--card);font-weight:700}
+.btn.p{background:var(--o);border-color:var(--o);color:#fff}
+.rub{display:grid;gap:10px}
+.rub div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center}
+.rub em{grid-column:1/-1;height:8px;border-radius:4px;background:var(--g)}
+.foot{font-size:13px;color:var(--mut);margin-top:26px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <div class="brand"><b>飯店華語</b>　房務與客訴處理｜Housekeeping &amp; Complaint Handling</div>
+  <div class="tools">
+    <button class="tog" id="tpy" aria-pressed="true">拼音</button>
+    <button class="tog" id="ten" aria-pressed="true">English</button>
+    <span class="score" id="tot">★ 0 / 21</span>
+  </div>
+</div></header>
+
+<section id="hall" class="band">
+  <div class="wrap">
+    <h1>飯店客訴急救站</h1>
+    <p class="sub"><span class="zh">你是飯店櫃檯的新同事。先到六間客房暖身，再進「情境急救站」，自己解決九個房務與客訴狀況。</span><span class="en">You are new at the front desk. Warm up in six rooms, then solve nine guest situations on your own.</span></p>
+    <div class="doors" id="doors"></div>
+  </div>
+</section>
+<div class="floor"></div>
+
+<main id="stage" class="band" hidden><div class="wrap" id="sw"></div></main>
+
+<script>
+{
+const KEY='hotel-complaint-game-v1';
+let S={py:true,en:true,best:{}};
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s)S=Object.assign(S,s)}catch(e){}
+const hd=window.claude&&window.claude.hot&&window.claude.hot.data;
+if(hd&&hd.best)S=Object.assign(S,hd);
+if(window.claude&&window.claude.hot&&window.claude.hot.snapshot)window.claude.hot.snapshot(()=>S);
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const $=s=>document.querySelector(s);
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const T=(o)=>`<span class="zh">${o.zh}</span>${o.py?`<span class="py">${o.py}</span>`:''}${o.en?`<span class="en">${o.en}</span>`:''}`;
+const canSay='speechSynthesis' in window;
+const SAY=t=>canSay?`<button class="say" data-say="${t}">朗讀</button>`:'';
+function speak(t){try{const u=new SpeechSynthesisUtterance(t);u.lang='zh-TW';u.rate=.9;const v=speechSynthesis.getVoices().find(v=>/zh[-_]TW/i.test(v.lang));if(v)u.voice=v;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+const X=(zh,py,en)=>({zh,py,en});
+
+/* ---------- content from the handout ---------- */
+const L=[
+{id:'l1',room:'601',name:'備品分類',sub:'Sort amenities',type:'sort',
+ intro:'先點一個備品，再點它屬於的類別。',introEn:'Tap an item, then tap its category.',
+ bins:[{k:'a',...X('一次性盥洗備品','yícìxìng guànxǐ bèipǐn','Disposable toiletries')},{k:'b',...X('小吧檯茶飲','xiǎo bātái cháyǐn','Minibar & beverages')},{k:'c',...X('季節性用品','jìjiéxìng yòngpǐn','Seasonal items')},{k:'d',...X('增添性用品','zēngtiānxìng yòngpǐn','Additional requests')}],
+ items:[{b:'a',...X('牙刷','yáshuā','toothbrush')},{b:'a',...X('刮鬍刀','guāhúdāo','razor')},{b:'a',...X('洗髮精','xǐfàjīng','shampoo')},{b:'a',...X('沐浴乳','mùyùrǔ','body wash')},
+  {b:'b',...X('茶包','chábāo','tea bag')},{b:'b',...X('咖啡包','kāfēibāo','coffee sachet')},{b:'b',...X('餅乾','bǐnggān','biscuits')},{b:'b',...X('礦泉水','kuàngquánshuǐ','mineral water')},
+  {b:'c',...X('厚棉被','hòu miánbèi','thick quilt')},{b:'c',...X('保暖毛毯','bǎonuǎn máotǎn','warm blanket')},
+  {b:'d',...X('嬰兒床','yīng\'érchuáng','crib')},{b:'d',...X('澡盆','zǎopén','baby tub')},{b:'d',...X('加床','jiāchuáng','extra bed')},{b:'d',...X('額外枕頭','éwài zhěntóu','extra pillow')}]},
+{id:'l2',room:'602',name:'布巾與浴室檢查',sub:'Linens & bathroom check',type:'mcq',
+ intro:'選出正確答案。',introEn:'Choose the right answer.',
+ qs:[
+  {q:X('Hand towel 是哪一個？','','')},
+  {q:X('Bath towel 是哪一個？','','')},
+  {q:X('Bath mat 是哪一個？','','')},
+  {q:X('Bed sheet 是哪一個？','','')},
+  {q:X('Pillowcase 是哪一個？','','')},
+  {q:X('衛廁區要檢查什麼？','Wèicèqū yào jiǎnchá shénme?','Toilet area: what do you check?'),o:[X('確認捲筒衛生紙充足','quèrèn juǎntǒng wèishēngzhǐ chōngzú','check toilet paper'),X('補齊沐浴乳、洗髮精','bǔqí mùyùrǔ, xǐfàjīng','refill body wash & shampoo'),X('檢查牙刷、香皂、擦手巾','jiǎnchá yáshuā, xiāngzào, cāshǒujīn','check toothbrush & soap')]},
+  {q:X('淋浴區要做什麼？','Línyùqū yào zuò shénme?','Shower area: what do you do?'),o:[X('補齊沐浴乳、洗髮精','bǔqí mùyùrǔ, xǐfàjīng','refill body wash & shampoo'),X('確認捲筒衛生紙充足','quèrèn juǎntǒng wèishēngzhǐ chōngzú','check toilet paper'),X('檢查牙刷、香皂、擦手巾','jiǎnchá yáshuā, xiāngzào, cāshǒujīn','check toothbrush & soap')]},
+  {q:X('洗手檯要檢查什麼？','Xǐshǒutái yào jiǎnchá shénme?','Sink: what do you check?'),o:[X('檢查牙刷、香皂、擦手巾','jiǎnchá yáshuā, xiāngzào, cāshǒujīn','check toothbrush & soap'),X('補齊沐浴乳、洗髮精','bǔqí mùyùrǔ, xǐfàjīng','refill body wash & shampoo'),X('確認捲筒衛生紙充足','quèrèn juǎntǒng wèishēngzhǐ chōngzú','check toilet paper')]},
+  {q:X('房務檢查的實務原則是什麼？','Fángwù jiǎnchá de shíwù yuánzé shì shénme?','What is the working rule for room checks?'),o:[X('依據備品清單逐項檢查','yījù bèipǐn qīngdān zhúxiàng jiǎnchá','check item by item with the amenity list'),X('房價再打八折','fángjià zài dǎ bā zhé','an extra 20% off'),X('通知工程部檢修','tōngzhī gōngchéngbù jiǎnxiū','notify Engineering to repair')]}
+ ]},
+{id:'l3',room:'603',name:'合理客訴還是奧客？',sub:'Reasonable complaint or difficult guest?',type:'sort',
+ intro:'先點一張狀況卡，再決定它是「合理客訴」還是「奧客行為」。',introEn:'Tap a card, then decide: reasonable complaint or difficult guest behavior.',
+ bins:[{k:'r',...X('合理客訴','hélǐ kèsù','Reasonable complaints')},{k:'x',...X('奧客行為','àokè xíngwéi','Difficult guest behaviors')}],
+ items:[{b:'r',tag:'設備故障',...X('冷氣不冷','lěngqì bù lěng','AC not cold')},{b:'r',tag:'設備故障',...X('浴室無熱水','yùshì wú rèshuǐ','no hot water')},
+  {b:'r',tag:'備品遺漏',...X('缺少毛巾','quēshǎo máojīn','missing towels')},{b:'r',tag:'備品遺漏',...X('缺少盥洗用品','quēshǎo guànxǐ yòngpǐn','missing toiletries')},
+  {b:'r',tag:'清潔疏失',...X('床單污漬','chuángdān wūzì','stained sheets')},{b:'r',tag:'清潔疏失',...X('地板未吸塵','dìbǎn wèi xīchén','dusty floor')},
+  {b:'x',tag:'無理要求',...X('超出合約的免費賠償','chāochū héyuē de miǎnfèi péicháng','unreasonable freebies')},{b:'x',tag:'情緒辱罵',...X('對服務人員人身攻擊','duì fúwù rényuán rénshēn gōngjí','verbal abuse to staff')},
+  {b:'x',tag:'拒絕溝通',...X('蓄意干擾其他旅客','xùyì gānrǎo qítā lǚkè','disturbing other guests')}]},
+{id:'l4',room:'604',name:'客訴關鍵詞配對',sub:'Match complaint vocabulary',type:'match',
+ intro:'點左邊的中文，再點右邊對應的英文。',introEn:'Tap a Chinese word, then its English meaning.',
+ pairs:[X('困擾','kùnrǎo','Inconvenience / Trouble'),X('故障','gùzhàng','Malfunction / Breakdown'),X('檢修','jiǎnxiū','Inspect and repair'),X('不周到','bù zhōudào','Inadequate / Not thoughtful'),X('升級','shēngjí','Room upgrade'),X('事後追蹤','shìhòu zhuīzōng','Follow-up service')]},
+{id:'l5',room:'605',name:'黃金句型填空',sub:'Golden phrases',type:'fill',
+ intro:'依序點選詞語，把句子補完整。',introEn:'Tap the words in order to complete each sentence.',
+ sents:[
+  {p:['您好，這裡是',{a:'服務櫃檯'},'，敝姓＿＿，請問有什麼地方可以為您',{a:'服務'},'？'],py:'Nín hǎo, zhèlǐ shì fúwù guìtái, bìxìng ___, qǐngwèn yǒu shénme dìfang kěyǐ wèi nín fúwù?',en:'Hello, Front Desk speaking, my surname is __. How may I assist you?'},
+  {p:['非常抱歉造成您的',{a:'困擾'},'，這是我們服務',{a:'不周到'},'。'],py:'Fēicháng bàoqiàn zàochéng nín de kùnrǎo, zhè shì wǒmen fúwù bù zhōudào.',en:'I am very sorry for the inconvenience; our service was inadequate.'},
+  {p:['我完全理解您的',{a:'感受'},'，請您先別生氣，我馬上為您',{a:'處理'},'。'],py:'Wǒ wánquán lǐjiě nín de gǎnshòu, qǐng nín xiān bié shēngqì, wǒ mǎshàng wèi nín chǔlǐ.',en:'I completely understand how you feel. Please don\'t be upset; I will handle it right away.'},
+  {p:['我們會立刻通知',{a:'工程部'},{a:'檢修'},'，請您',{a:'稍候'},'。'],py:'Wǒmen huì lìkè tōngzhī gōngchéngbù jiǎnxiū, qǐng nín shāohòu.',en:'We will notify Engineering to repair it immediately. Please wait.'},
+  {p:['我們將為您免費',{a:'升級'},'到',{a:'景觀客房'},'。'],py:'Wǒmen jiāng wèi nín miǎnfèi shēngjí dào jǐngguān kèfáng.',en:'We will provide a complimentary upgrade to a scenic view room.'},
+  {p:['房價再打',{a:'八折'},'，聊表飯店的',{a:'歉意'},'。'],py:'Fángjià zài dǎ bā zhé, liáobiǎo fàndiàn de qiànyì.',en:'We offer an extra 20% off your room rate as our sincere apology.'}
+ ]},
+{id:'l6',room:'606',name:'應變流程排序',sub:'Put the steps in order',type:'order',
+ intro:'照正確順序，依序點選每一步。',introEn:'Tap the steps in the right order.',
+ sets:[
+  {t:X('608 號房冷氣故障：應變流程','608 hào fáng lěngqì gùzhàng','Room 608 AC failure: resolution flow'),s:[
+   X('致電反映：通報冷氣不冷','zhìdiàn fǎnyìng: tōngbào lěngqì bù lěng','Guest reports: AC not cold'),
+   X('同理致歉：派員立即檢修','tónglǐ zhìqiàn: pàiyuán lìjí jiǎnxiū','Apologize: send repair'),
+   X('確認故障：壓縮機難即修','quèrèn gùzhàng: yāsuōjī nán jí xiū','Confirm fault: unfixable now'),
+   X('主動升級：換至 902 房','zhǔdòng shēngjí: huàn zhì 902 fáng','Free upgrade: move to 902'),
+   X('禮遇追蹤：贈水果與回電','lǐyù zhuīzōng: zèng shuǐguǒ yǔ huídiàn','Follow-up: fruit & call')]},
+  {t:X('飯店客訴處理四步驟','Fàndiàn kèsù chǔlǐ sì bùzhòu','4-step hotel complaint SOP'),s:[
+   X('傾聽道歉：專注傾聽、真誠致歉','qīngtīng dàoqiàn: zhuānzhù qīngtīng, zhēnchéng zhìqiàn','Listen & apologize'),
+   X('明確責任：不推卸、迅速查明','míngquè zérèn: bù tuīxiè, xùnsù chámíng','Take ownership: no excuses, verify quickly'),
+   X('彈性補救：補送備品、換房優惠','tánxìng bǔjiù: bǔsòng bèipǐn, huànfáng yōuhuì','Flexible recovery: deliver items, switch or discount'),
+   X('事後追蹤：回電確認滿意度','shìhòu zhuīzōng: huídiàn quèrèn mǎnyìdù','Follow-up: call back to confirm satisfaction')]}
+ ]},
+{id:'l7',room:'情境',name:'情境急救站',sub:'Solve 9 guest situations',type:'scene',main:true,
+ intro:'客人來電了！每個情境有三步：傾聽道歉 → 彈性補救 → 事後追蹤。選對了，客人的滿意度就會上升。',introEn:'A guest is calling! Three steps each: apologize, recover, follow up. Right choices raise guest satisfaction.'},
+{id:'rp',room:'展演廳',name:'抽籤實戰演練',sub:'Draw a card & role-play',type:'rp',
+ intro:'分組 2–3 人（旅客、櫃檯、房務），抽一張情境卡，準備 15 分鐘，上台 3–4 分鐘。',introEn:'Groups of 2–3 (guest, front desk, housekeeping). Draw a card, prepare 15 mins, perform 3–4 mins.'}
+];
+// linen MCQ options
+const LIN=[X('毛巾','máojīn','Hand towel'),X('浴巾','yùjīn','Bath towel'),X('腳踏墊','jiǎotàdiàn','Bath mat'),X('床單','chuángdān','Bed sheet'),X('枕頭套','zhěntóutào','Pillowcase')];
+LIN.forEach((w,i)=>{L[1].qs[i].o=[{zh:w.zh,py:w.py},...LIN.filter(x=>x!==w).map(x=>({zh:x.zh,py:x.py}))]});
+
+// scenarios A–I (situation text from the handout cards; C uses the Room 608 case)
+const SC=[
+ {k:'A',t:'備品遺漏危機',s:X('浴室缺牙刷與沐浴乳，房客急著開會。','Yùshì quē yáshuā yǔ mùyùrǔ, fángkè jízhe kāihuì.','Missing toothbrush & body wash; guest rushing to a meeting.'),r:X('立刻補送牙刷與沐浴乳。','Lìkè bǔsòng yáshuā yǔ mùyùrǔ.','Bring the toothbrush and body wash right away.')},
+ {k:'B',t:'清潔與加床疏失',s:X('預訂的嬰兒床未放，床單發現污漬。','Yùdìng de yīng\'érchuáng wèi fàng, chuángdān yǒu wūzì.','Reserved baby crib missing; stain found on bed sheet.'),r:X('補放嬰兒床，換新床單。','Bǔ fàng yīng\'érchuáng, huàn xīn chuángdān.','Set up the crib and change the sheets.')},
+ {k:'C',t:'608 號房冷氣故障',s:X('陳小姐入住 608 號房，半小時後冷氣只送風不冷，室內悶熱。工程部無法立即修好。','Chén xiǎojiě rùzhù 608 hào fáng, bàn xiǎoshí hòu lěngqì zhǐ sòngfēng bù lěng, shìnèi mēnrè. Gōngchéngbù wúfǎ lìjí xiūhǎo.','Ms. Chen\'s AC in Room 608 blows warm air; Engineering can\'t fix it now.'),r:X('我們將為您免費升級到景觀客房。','Wǒmen jiāng wèi nín miǎnfèi shēngjí dào jǐngguān kèfáng.','Complimentary upgrade to a scenic view room.'),f:X('贈水果與回電','zèng shuǐguǒ yǔ huídiàn','Send fruit & call back')},
+ {k:'D',t:'季節備品漏送',s:X('房客怕冷要加棉被與毛毯，房務卻漏送。','Fángkè pàlěng yào jiā miánbèi máotǎn, fángwù lòusòng.','Guest asked for extra quilt & blanket; housekeeping missed it.'),r:X('補送厚棉被與保暖毛毯。','Bǔsòng hòu miánbèi yǔ bǎonuǎn máotǎn.','Deliver the thick quilt and warm blanket.')},
+ {k:'E',t:'浴室積水安全客訴',s:X('淋浴區排水堵塞又缺腳踏墊，房客差點滑倒。','Línyùqū páishuǐ dǔsè quē jiǎotàdiàn, fángkè chàdiǎn huádǎo.','Shower drain clogged with no bath mat; guest almost slipped.'),r:X('通知工程部檢修排水，補送腳踏墊。','Tōngzhī gōngchéngbù jiǎnxiū páishuǐ, bǔsòng jiǎotàdiàn.','Have Engineering fix the drain; bring a bath mat.')},
+ {k:'F',t:'小吧檯茶飲過期',s:X('小吧檯餅乾過期且缺礦泉水，房客來電抱怨。','Xiǎo bātái bǐnggān guòqī qiě quē kuàngquánshuǐ, fángkè bàoyuàn.','Minibar biscuits expired & water missing; guest calls upset.'),r:X('換新餅乾，補送礦泉水。','Huàn xīn bǐnggān, bǔsòng kuàngquánshuǐ.','Replace the biscuits; bring mineral water.')},
+ {k:'G',t:'浴巾異味與清潔疏失',s:X('浴巾有潮濕異味、洗手檯留頭髮，要求重清。','Yùjīn yǒu yìwèi, xǐshǒutái liú tóufa, yāoqiú chóngqīng.','Bath towels smell damp & hair on sink; guest wants re-cleaning.'),r:X('派房務立刻重清，換新浴巾。','Pài fángwù lìkè chóngqīng, huàn xīn yùjīn.','Send housekeeping to re-clean; new bath towels.')},
+ {k:'H',t:'深夜無熱水換房',s:X('深夜浴室沒有熱水，熱水管線故障難即修。','Shēnyè yùshì méiyǒu rèshuǐ, rèshuǐ guǎnxiàn gùzhàng nán jí xiū.','No hot water late at night; the pipeline can\'t be fixed now.'),r:X('協調換房，房價再打八折。','Xiétiáo huànfáng, fángjià zài dǎ bā zhé.','Arrange a room switch and 20% off.')},
+ {k:'I',t:'親子增添備品送錯',s:X('房務漏送嬰兒澡盆與低枕，家長非常不滿。','Fángwù lòusòng yīng\'ér zǎopén yǔ dīzhěn, jiāzhǎng bùmǎn.','Baby tub & low pillow missing; parent is very dissatisfied.'),r:X('補送嬰兒澡盆與低枕。','Bǔsòng yīng\'ér zǎopén yǔ dīzhěn.','Deliver the baby tub and low pillow.')}
+];
+const APO=[X('非常抱歉造成您的困擾，這是我們服務不周到。','Fēicháng bàoqiàn zàochéng nín de kùnrǎo, zhè shì wǒmen fúwù bù zhōudào.','I am very sorry for the inconvenience; our service was inadequate.'),
+ X('我完全理解您的感受，請您先別生氣，我馬上為您處理。','Wǒ wánquán lǐjiě nín de gǎnshòu, qǐng nín xiān bié shēngqì, wǒ mǎshàng wèi nín chǔlǐ.','I completely understand how you feel. I will handle it right away.')];
+const BLAME=X('這不是我們的問題。','Zhè búshì wǒmen de wèntí.','This is not our problem.');
+const EARLY=X('房價再打八折，聊表飯店的歉意。','Fángjià zài dǎ bā zhé, liáobiǎo fàndiàn de qiànyì.','An extra 20% off as our apology.');
+const FOLLOW=X('回電確認滿意度','huídiàn quèrèn mǎnyìdù','Call back to confirm satisfaction');
+const NOF=[X('不用再聯絡客人','búyòng zài liánluò kèrén','No need to contact the guest again'),X('等客人自己再打來','děng kèrén zìjǐ zài dǎ lái','Wait for the guest to call again')];
+
+/* ---------- corridor ---------- */
+const stars=n=>'★'.repeat(n)+'☆'.repeat(3-n);
+function hall(){
+ const scored=L.filter(l=>l.type!=='rp');
+ $('#tot').textContent=`★ ${scored.reduce((a,l)=>a+(S.best[l.id]||0),0)} / ${scored.length*3}`;
+ $('#doors').innerHTML=L.map((l,i)=>`<button class="door ${l.main?'main':''}" data-l="${i}" aria-label="${l.name}"><div class="leaf"><span class="plate">${l.room}</span><span class="dname">${l.name}<small>${l.sub}</small></span><span class="stars">${l.type==='rp'?'':S.best[l.id]?stars(S.best[l.id]):''}</span>${S.best[l.id]?'<span class="hang">已完成</span>':''}</div></button>`).join('');
+}
+$('#doors').onclick=e=>{const d=e.target.closest('.door');if(d)open(+d.dataset.l)};
+function toggles(){document.body.classList.toggle('nopy',!S.py);document.body.classList.toggle('noen',!S.en);$('#tpy').setAttribute('aria-pressed',S.py);$('#ten').setAttribute('aria-pressed',S.en)}
+$('#tpy').onclick=()=>{S.py=!S.py;toggles();save()};
+$('#ten').onclick=()=>{S.en=!S.en;toggles();save()};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-say]');if(b)speak(b.dataset.say)});
+
+let timer=null;
+function toHall(){clearInterval(timer);$('#stage').hidden=true;$('#hall').hidden=false;document.querySelector('.floor').hidden=false;hall();window.scrollTo(0,0)}
+function open(i){
+ clearInterval(timer);const lv=L[i];
+ $('#hall').hidden=true;document.querySelector('.floor').hidden=true;$('#stage').hidden=false;
+ $('#sw').innerHTML=`<div class="top"><button class="back" id="back">← 回走廊</button><span class="room">${lv.room==='情境'||lv.room==='展演廳'?lv.room:'客房 '+lv.room}</span></div>
+ <h2>${lv.name}</h2><p class="intro"><span class="zh">${lv.intro}</span><span class="en">${lv.introEn}</span></p>
+ <div class="bar"><i id="prog" style="width:0"></i></div><div id="box"></div><p id="msg"></p>`;
+ $('#back').onclick=toHall;window.scrollTo(0,0);
+ ({sort,mcq,match,fill,order,scene,rp})[lv.type](lv);
+}
+const box=()=>$('#box');
+const prog=(a,b)=>{$('#prog').style.width=Math.round(a/b*100)+'%'};
+const msg=(t,c)=>{const m=$('#msg');m.textContent=t;m.className=c||''};
+const shake=el=>{el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake','bad');setTimeout(()=>el.classList.remove('bad'),600)};
+function finish(lv,got,total){
+ const r=got/total,n=r>=.9?3:r>=.7?2:1;
+ if(n>(S.best[lv.id]||0)){S.best[lv.id]=n;save()}
+ msg('');prog(1,1);
+ box().innerHTML=`<div class="panel result"><div class="big">${stars(n)}</div><h3 style="font-size:28px;margin:10px 0">${n===3?'太棒了！':n===2?'做得很好！':'再練一次會更好！'}</h3><p>一次答對 ${got} / ${total}</p><div class="row" style="justify-content:center"><button class="next" id="again">再玩一次</button><button class="next" id="home" style="background:var(--g)">回走廊</button></div></div>`;
+ $('#again').onclick=()=>open(L.indexOf(lv));$('#home').onclick=toHall;
+}
+
+/* ---------- sort ---------- */
+function sort(lv){
+ const pool=shuf(lv.items.map(x=>({...x}))),put={};let sel=-1,miss=0,done=0;
+ const draw=()=>{prog(done,pool.length);
+  box().innerHTML=`<div class="pool">${pool.map((it,i)=>`<button class="chip ${sel===i?'on':''} ${it.in?'gone':''}" data-i="${i}">${T(it)}</button>`).join('')}</div>
+  <div class="bins">${lv.bins.map(b=>`<button class="bin" data-k="${b.k}"><b>${T(b)}</b><div class="got">${(put[b.k]||[]).map(it=>`<span class="mini">${it.zh}${it.tag?`<i>${it.tag}</i>`:''}</span>`).join('')}</div></button>`).join('')}</div>`};
+ draw();
+ box().onclick=e=>{const c=e.target.closest('.chip'),b=e.target.closest('.bin');
+  if(c){sel=+c.dataset.i;msg('');draw();return}
+  if(b){if(sel<0){msg('先點一個詞。','no');return}
+   const it=pool[sel];
+   if(it.b===b.dataset.k){it.in=1;(put[it.b]=put[it.b]||[]).push(it);sel=-1;done++;msg(`答對了！「${it.zh}」${it.tag?'屬於'+it.tag:''}`,'good');draw();if(done===pool.length)setTimeout(()=>finish(lv,Math.max(0,pool.length-miss),pool.length),700)}
+   else{miss++;msg(`再想想，「${it.zh}」不在這一類。`,'no');shake(b)}}};
+}
+
+/* ---------- multiple choice ---------- */
+function mcq(lv){
+ let i=0,got=0;const qs=lv.qs;
+ const draw=()=>{prog(i,qs.length);const q=qs[i],opts=shuf(q.o.map((o,k)=>({...o,k})));let first=true;
+  box().innerHTML=`<div class="panel"><div class="q">${T(q.q)}</div><div class="opts">${opts.map(o=>`<button class="opt" data-k="${o.k}">${T(o)}</button>`).join('')}</div><div id="fb"></div></div>`;
+  box().onclick=e=>{const o=e.target.closest('.opt');if(!o||o.disabled)return;
+   if(o.dataset.k==='0'){if(first)got++;o.classList.add('ok');box().querySelectorAll('.opt').forEach(x=>x.disabled=true);
+    msg(first?'答對了！':'對了！','good');
+    $('#fb').innerHTML=`<button class="next" id="nx">${i+1<qs.length?'下一題':'看結果'}</button>`;
+    $('#nx').onclick=()=>{i++;msg('');i<qs.length?draw():finish(lv,got,qs.length)}}
+   else{first=false;o.disabled=true;shake(o);msg('再試一次。','no')}}};
+ draw();
+}
+
+/* ---------- match ---------- */
+function match(lv){
+ lv.pairs.forEach(p=>delete p.m);const left=shuf(lv.pairs),right=shuf(lv.pairs);let sel=null,miss=0,done=0;
+ const draw=()=>{prog(done,left.length);
+  box().innerHTML=`<div class="cols"><div>${left.map(p=>`<button class="chip ${p.m?'ok gone':''} ${sel===p.zh?'on':''}" data-l="${p.zh}"><span class="zh">${p.zh}</span><span class="py">${p.py}</span></button>`).join('')}</div><div>${right.map(p=>`<button class="chip ${p.m?'ok gone':''}" data-r="${p.zh}">${p.en}</button>`).join('')}</div></div>`};
+ draw();
+ box().onclick=e=>{const c=e.target.closest('.chip');if(!c)return;
+  if(c.dataset.l){sel=c.dataset.l;msg('');draw();return}
+  if(!sel){msg('先點左邊的中文詞。','no');return}
+  if(c.dataset.r===sel){lv.pairs.find(p=>p.zh===sel).m=1;msg(`答對了！${sel}`,'good');sel=null;done++;draw();
+   if(done===left.length){lv.pairs.forEach(p=>delete p.m);setTimeout(()=>finish(lv,Math.max(0,left.length-miss),left.length),700)}}
+  else{miss++;shake(c);msg('不對，再試試。','no')}};
+}
+
+/* ---------- fill in ---------- */
+function fill(lv){
+ const all=lv.sents.flatMap(s=>s.p.filter(x=>x.a).map(x=>x.a));let si=0,got=0,tot=all.length;
+ const draw=()=>{prog(si,lv.sents.length);const s=lv.sents[si],ans=s.p.filter(x=>x.a).map(x=>x.a);let k=0,miss=0;
+  const bank=shuf([...ans,...shuf(all.filter(w=>!ans.includes(w))).slice(0,2)]);
+  const render=()=>{let n=0;const txt=s.p.map(x=>x.a?`<span class="blank ${n<k?'f':''}">${n++<k?x.a:'？'}</span>`:x).join('');
+   const full=s.p.map(x=>x.a||x).join('');const end=k===ans.length;
+   box().innerHTML=`<div class="panel"><div class="sent">${txt}</div>${end?`<p><span class="py">${s.py}</span><span class="en">${s.en}</span>${SAY(full.replace('＿＿','李'))}</p>`:''}
+   <div class="pool" style="margin-top:16px">${end?'':bank.map(w=>`<button class="chip" data-w="${w}">${w}</button>`).join('')}</div>${end?`<button class="next" id="nx">${si+1<lv.sents.length?'下一句':'看結果'}</button>`:''}</div>`;
+   if(end){got+=Math.max(0,ans.length-miss);$('#nx').onclick=()=>{si++;msg('');si<lv.sents.length?draw():finish(lv,got,tot)}}};
+  render();
+  box().onclick=e=>{const c=e.target.closest('[data-w]');if(!c)return;
+   if(c.dataset.w===ans[k]){k++;msg(k===ans.length?'句子完成！':'對！','good');render()}else{miss++;shake(c);msg('這裡不是這個詞。','no')}}};
+ draw();
+}
+
+/* ---------- order ---------- */
+function order(lv){
+ let si=0,got=0,tot=lv.sets.reduce((a,s)=>a+s.s.length,0);
+ const draw=()=>{const set=lv.sets[si],cards=shuf(set.s.map((x,k)=>({...x,k})));let k=0,miss=0;prog(si,lv.sets.length);
+  const render=()=>{const end=k===set.s.length;
+   box().innerHTML=`<div class="panel"><div class="q">${T(set.t)}</div><div class="placed">${set.s.slice(0,k).map(x=>`<div class="step"><div>${T(x)}</div></div>`).join('')}</div>
+   <div class="opts">${cards.filter(c=>c.k>=k).map(c=>`<button class="opt" data-k="${c.k}">${T(c)}</button>`).join('')}</div>${end?`<button class="next" id="nx">${si+1<lv.sets.length?'下一組':'看結果'}</button>`:''}</div>`;
+   if(end){got+=Math.max(0,set.s.length-miss);$('#nx').onclick=()=>{si++;msg('');si<lv.sets.length?draw():finish(lv,got,tot)}}};
+  render();
+  box().onclick=e=>{const o=e.target.closest('.opt');if(!o)return;
+   if(+o.dataset.k===k){k++;msg(k===set.s.length?'順序完全正確！':'對！下一步是什麼？','good');render()}else{miss++;shake(o);msg('還不是這一步。','no')}}};
+ draw();
+}
+
+/* ---------- scenario: the main game ---------- */
+const FACE=m=>{const mood=m>=70?1:m>=40?0:-1,mouth=mood>0?'M28 58 Q43 70 58 58':mood<0?'M28 64 Q43 52 58 64':'M29 61 L57 61';
+ return `<svg class="face" viewBox="0 0 86 86" role="img" aria-label="客人心情"><circle cx="43" cy="43" r="40" fill="${mood>0?'#f2c14e':mood<0?'#e9805f':'#f0d48a'}"/><circle cx="31" cy="36" r="5" fill="#3a2610"/><circle cx="55" cy="36" r="5" fill="#3a2610"/>${mood<0?'<path d="M22 26 L36 30 M64 26 L50 30" stroke="#3a2610" stroke-width="3" stroke-linecap="round"/>':''}<path d="${mouth}" stroke="#3a2610" stroke-width="4" fill="none" stroke-linecap="round"/></svg>`};
+function scene(lv){
+ let ci=0,got=0;const tot=SC.length*3;
+ const play=()=>{const c=SC[ci];let step=0,mood=30,said=[];prog(ci,SC.length);
+  const others=shuf(SC.filter(x=>x!==c));
+  const Q=[
+   {h:'1 傾聽道歉',q:X('客人很生氣。你第一句要說什麼？','Kèrén hěn shēngqì. Nǐ dì yī jù yào shuō shénme?','The guest is upset. What do you say first?'),
+    o:[APO[ci%2],BLAME,EARLY],why:['對！先感同身受地傾聽、真誠致歉。','這是推卸責任。第一原則：感同身受的傾聽，而不是急著辯解。','太快談補償了。要先傾聽道歉，再彈性補救。']},
+   {h:'2 彈性補救',q:X('你要怎麼補救？','Nǐ yào zěnme bǔjiù?','How will you fix it?'),
+    o:[c.r,others[0].r,others[1].r],why:['對！這個補救最適合這個狀況。','這個補救不符合客人遇到的問題。','這個補救不符合客人遇到的問題。']},
+   {h:'3 事後追蹤',q:X('問題處理好了，最後一步要做什麼？','Wèntí chǔlǐ hǎo le, zuìhòu yí bù yào zuò shénme?','The problem is solved. What is the last step?'),
+    o:[c.f||FOLLOW,...NOF],why:['對！事後追蹤，確認客人滿意。','還沒結束喔！要事後追蹤。','還沒結束喔！要主動追蹤，不要等客人。']}
+  ];
+  const render=(fb)=>{const q=Q[step];const opts=step<3?shuf(q.o.map((o,k)=>({...o,k}))):[];
+   box().innerHTML=`<div class="scene"><div class="guest"><div class="row" style="justify-content:space-between"><span class="tag">情境 ${c.k}｜${ci+1} / ${SC.length}</span>${FACE(mood)}</div>
+    <div style="font-size:19px;font-weight:700">${T(c.s)}</div>${SAY(c.s.zh)}
+    <div><div style="font-size:14px;margin-bottom:4px">客人滿意度 ${mood}%</div><div class="meter"><i style="width:${mood}%"></i></div></div></div>
+    <div class="panel"><div class="sop">${['傾聽道歉','彈性補救','事後追蹤'].map((s,n)=>`<span class="${n<step?'dn':n===step?'on':''}">${n+1} ${s}</span>`).join('')}</div>
+    ${step<3?`<div class="q" style="margin-top:14px">${T(q.q)}</div><div class="opts">${opts.map(o=>`<button class="opt" data-k="${o.k}">${T(o)}</button>`).join('')}</div>`:
+     `<h3 style="font-size:26px;margin:14px 0 4px">情境 ${c.k}：${c.t}　解決了！</h3><p style="margin:0 0 6px;color:var(--mut)">完整應對示範（反映 → 致歉 → 補救 → 追蹤）</p>
+     <div class="dlg"><p><b>旅客</b>　${c.s.zh}</p><p><b>櫃檯</b>　${said[0].zh}${SAY(said[0].zh)}</p><p><b>補救</b>　${said[1].zh}</p><p><b>追蹤</b>　${said[2].zh}</p></div>
+     <button class="next" id="nx">${ci+1<SC.length?'下一個情境':'看結果'}</button>`}
+    ${fb?`<div class="fb ${fb.ok?'':'no'}">${fb.t}</div>`:''}</div></div>`;
+   if(step===3)$('#nx').onclick=()=>{ci++;msg('');ci<SC.length?play():finish(lv,got,tot)}};
+  let first=true;render();
+  box().onclick=e=>{const o=e.target.closest('.opt');if(!o||o.disabled)return;const k=+o.dataset.k,q=Q[step];
+   if(k===0){if(first)got++;mood=Math.min(100,mood+(first?24:12));said.push(q.o[0]);step++;first=true;
+    render({ok:1,t:q.why[0]+(step===3?'':'')})}
+   else{first=false;mood=Math.max(0,mood-15);render({ok:0,t:q.why[k]})}};
+ };
+ play();
+}
+
+/* ---------- role-play draw ---------- */
+function rp(){
+ prog(0,1);document.getElementById('prog').parentElement.hidden=true;
+ const RUB=[['房務與客訴詞彙準確度','Vocabulary accuracy'],['禮貌語氣與同理心表現','Politeness & empathy'],['客訴應變流程完整性','SOP completeness'],['發音清晰與團隊默契','Pronunciation & teamwork']];
+ let used=[],cur=null,left=240;
+ const fmt=s=>`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
+ const draw=()=>{box().innerHTML=`${cur?`<div class="drawn"><span class="tag">情境 ${cur.k}</span><h3>${cur.t}</h3>${T(cur.s)}
+   <p style="margin:14px 0 0">必備要素：反映 → 致歉 → 補救 → 追蹤<span class="en">Report → Apologize → Recover → Follow-up</span></p></div>`:''}
+  <div class="row" style="margin-bottom:18px"><button class="btn p" id="dr">${cur?'再抽一張':'抽一張情境卡'}</button><button class="btn" id="rs">重新洗牌</button></div>
+  <div class="panel" style="margin-bottom:18px"><div class="row" style="justify-content:space-between"><div class="clock" id="clk">${fmt(left)}</div>
+   <div class="row"><button class="btn" data-t="900">準備 15 分</button><button class="btn" data-t="240">展演 4 分</button><button class="btn p" id="go">開始</button><button class="btn" id="ps">暫停</button></div></div></div>
+  <div class="panel" style="margin-bottom:18px"><h3 style="font-size:22px;margin-bottom:12px">上台展演與互評標準</h3><div class="rub">${RUB.map(r=>`<div><span>${r[0]}<span class="en">${r[1]}</span></span><b>25%</b><em></em></div>`).join('')}</div></div>
+  <div class="cards">${SC.map(s=>`<div class="card ${used.includes(s.k)?'used':''}"><span class="tag">情境 ${s.k}</span><div style="font-weight:700;margin:6px 0">${s.t}</div><span class="en">${s.s.en}</span></div>`).join('')}</div>`};
+ draw();
+ box().onclick=e=>{const t=e.target;
+  if(t.id==='dr'){const pool=SC.filter(s=>!used.includes(s.k));if(!pool.length){msg('九張都抽完了，請按「重新洗牌」。','no');return}cur=pool[Math.floor(Math.random()*pool.length)];used.push(cur.k);msg('');draw()}
+  if(t.id==='rs'){used=[];cur=null;msg('');draw()}
+  if(t.dataset.t){clearInterval(timer);left=+t.dataset.t;$('#clk').textContent=fmt(left)}
+  if(t.id==='go'){clearInterval(timer);timer=setInterval(()=>{left=Math.max(0,left-1);const c=$('#clk');if(c)c.textContent=fmt(left);if(!left){clearInterval(timer);msg('時間到！','good')}},1000)}
+  if(t.id==='ps')clearInterval(timer)};
+}
+
+const start=d=>{if(d&&d.best)S=Object.assign(S,d);toggles();hall()};
+window.claude&&window.claude.hot&&window.claude.hot.ready?window.claude.hot.ready(start):start(hd);
+}
+</script>
+</body>
+</html>
