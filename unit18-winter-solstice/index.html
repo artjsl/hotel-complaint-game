@@ -1,0 +1,2205 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>冬至湯圓大作戰：溝通工具箱挑戰</title>
+  <style>
+    /* =========================================
+       1. 設計系統與色彩變數 (Design Tokens)
+       ========================================= */
+    :root {
+      --bg-night-top: #0f172a;
+      --bg-night-mid: #1e1b4b;
+      --bg-night-bot: #31102f;
+      --gold: #f59e0b;
+      --gold-light: #fcd34d;
+      --gold-dark: #b45309;
+      --crimson: #dc2626;
+      --crimson-dark: #991b1b;
+      --cream: #fffbeb;
+      --cream-soft: #fef3c7;
+      --ink: #1e293b;
+      --ink-muted: #475569;
+      --green: #16a34a;
+      --green-bg: #dcfce7;
+      --red-bg: #fee2e2;
+      --blue: #0284c7;
+      --teal: #0d9488;
+      --orange: #ea580c;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --shadow-card: 0 18px 40px rgba(0, 0, 0, 0.35);
+      --shadow-btn: 0 4px 12px rgba(0, 0, 0, 0.2);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", "Segoe UI", sans-serif;
+      background: linear-gradient(160deg, var(--bg-night-top) 0%, var(--bg-night-mid) 55%, var(--bg-night-bot) 100%);
+      color: var(--ink);
+      min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
+      line-height: 1.6;
+    }
+
+    /* =========================================
+       2. 飄雪背景動畫 (Falling Snowflakes)
+       ========================================= */
+    #snow-container {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .snowflake {
+      position: absolute;
+      top: -20px;
+      color: rgba(255, 251, 235, 0.75);
+      user-select: none;
+      animation: fall linear infinite;
+    }
+
+    @keyframes fall {
+      0% {
+        transform: translateY(-20px) translateX(0) rotate(0deg);
+        opacity: 0;
+      }
+      10% { opacity: 0.85; }
+      90% { opacity: 0.75; }
+      100% {
+        transform: translateY(105vh) translateX(35px) rotate(360deg);
+        opacity: 0;
+      }
+    }
+
+    /* =========================================
+       3. 主容器與頂部 HUD (Top HUD Bar)
+       ========================================= */
+    .app-wrapper {
+      position: relative;
+      z-index: 1;
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 16px 16px 40px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .hud-bar {
+      background: rgba(15, 23, 42, 0.82);
+      backdrop-filter: blur(10px);
+      border: 1.5px solid rgba(245, 158, 11, 0.4);
+      border-radius: var(--radius-lg);
+      padding: 12px 18px;
+      color: var(--cream);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+    }
+
+    .hud-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+    }
+
+    .hud-brand .lantern {
+      font-size: 1.7rem;
+      filter: drop-shadow(0 0 8px rgba(245, 158, 11, 0.7));
+      animation: sway 3s ease-in-out infinite;
+    }
+
+    @keyframes sway {
+      0%, 100% { transform: rotate(-6deg); }
+      50% { transform: rotate(6deg); }
+    }
+
+    .hud-title-group h1 {
+      font-size: 1.05rem;
+      color: var(--gold-light);
+      letter-spacing: 0.5px;
+      line-height: 1.25;
+    }
+
+    .hud-title-group small {
+      font-size: 0.75rem;
+      color: #cbd5e1;
+      display: block;
+    }
+
+    .hud-stats {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .stat-pill {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .stat-pill.combo {
+      background: linear-gradient(135deg, #ea580c, #dc2626);
+      border-color: #fca5a5;
+      color: #fff;
+      animation: popIn 0.3s ease;
+    }
+
+    .hud-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .hud-btn {
+      background: rgba(255, 251, 235, 0.12);
+      color: var(--cream);
+      border: 1.5px solid rgba(252, 211, 77, 0.45);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-family: inherit;
+    }
+
+    .hud-btn:hover {
+      background: rgba(245, 158, 11, 0.28);
+      transform: translateY(-1px);
+    }
+
+    .hud-btn.active {
+      background: var(--gold);
+      color: #1e293b;
+      border-color: var(--gold-light);
+    }
+
+    /* =========================================
+       4. 互動湯圓滾煮鍋 (Interactive Tangyuan Pot)
+       ========================================= */
+    .pot-stage {
+      background: rgba(255, 251, 235, 0.08);
+      border: 1.5px solid rgba(252, 211, 77, 0.28);
+      border-radius: var(--radius-lg);
+      padding: 12px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      color: var(--cream);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .pot-visual-wrap {
+      position: relative;
+      width: 150px;
+      height: 92px;
+      flex-shrink: 0;
+    }
+
+    .pot-svg {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+
+    .steam-path {
+      stroke: rgba(255, 255, 255, 0.6);
+      stroke-width: 2.5;
+      fill: none;
+      stroke-linecap: round;
+      animation: steamRise 2.4s ease-in-out infinite;
+    }
+    .steam-path.s2 { animation-delay: 0.8s; }
+    .steam-path.s3 { animation-delay: 1.6s; }
+
+    @keyframes steamRise {
+      0% { transform: translateY(6px); opacity: 0; }
+      40% { opacity: 0.75; }
+      100% { transform: translateY(-14px); opacity: 0; }
+    }
+
+    .tangyuan-drop {
+      animation: dropInPot 0.65s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    @keyframes dropInPot {
+      0% { transform: translateY(-55px) scale(0.6); opacity: 0; }
+      60% { transform: translateY(4px) scale(1.12); opacity: 1; }
+      100% { transform: translateY(0) scale(1); opacity: 1; }
+    }
+
+    .splash-ring {
+      fill: none;
+      stroke: #fffbeb;
+      stroke-width: 2;
+      animation: splashExpand 0.6s ease-out forwards;
+    }
+
+    @keyframes splashExpand {
+      0% { r: 4; opacity: 0.95; stroke-width: 3; }
+      100% { r: 22; opacity: 0; stroke-width: 0.5; }
+    }
+
+    .pot-info {
+      flex: 1;
+      min-width: 180px;
+    }
+
+    .pot-info-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 6px;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .pot-info-title {
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--gold-light);
+    }
+
+    .pot-count-label {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #fde68a;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 12px;
+      background: rgba(15, 23, 42, 0.65);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid rgba(252, 211, 77, 0.35);
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--gold), #fb7185, #f59e0b);
+      border-radius: 999px;
+      transition: width 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .pot-sub {
+      font-size: 0.78rem;
+      color: #cbd5e1;
+      margin-top: 5px;
+    }
+
+    /* 飄浮 +1 顆湯圓提示 */
+    .floating-reward {
+      position: fixed;
+      left: 50%;
+      top: 40%;
+      transform: translate(-50%, -50%);
+      background: linear-gradient(135deg, var(--gold), var(--crimson));
+      color: #fff;
+      font-weight: 800;
+      font-size: 1.25rem;
+      padding: 10px 22px;
+      border-radius: 999px;
+      box-shadow: 0 10px 28px rgba(220, 38, 38, 0.45);
+      pointer-events: none;
+      z-index: 100;
+      animation: floatReward 1.25s ease-out forwards;
+    }
+
+    @keyframes floatReward {
+      0% { opacity: 0; transform: translate(-50%, 10px) scale(0.75); }
+      20% { opacity: 1; transform: translate(-50%, -15px) scale(1.08); }
+      100% { opacity: 0; transform: translate(-50%, -85px) scale(0.95); }
+    }
+
+    /* =========================================
+       5. 主要卡片區域 (Main Game Card)
+       ========================================= */
+    .card {
+      background: var(--cream);
+      border-radius: var(--radius-lg);
+      padding: 28px;
+      box-shadow: var(--shadow-card);
+      border: 2px solid rgba(245, 158, 11, 0.45);
+      position: relative;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* 拼音顯示控制 */
+    body.hide-pinyin .pinyin {
+      display: none !important;
+    }
+
+    .pinyin {
+      display: block;
+      font-size: 0.88em;
+      color: #64748b;
+      font-weight: 500;
+      margin-top: 2px;
+      letter-spacing: 0.2px;
+    }
+
+    /* =========================================
+       6. 首頁與模式選擇 (Home Screen)
+       ========================================= */
+    .home-hero {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    .home-badge {
+      display: inline-block;
+      background: linear-gradient(135deg, var(--crimson), #b91c1c);
+      color: #fff;
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 5px 14px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+      letter-spacing: 0.5px;
+    }
+
+    .home-hero h2 {
+      font-size: 1.85rem;
+      color: #7c2d12;
+      margin-bottom: 8px;
+    }
+
+    .home-hero p {
+      color: var(--ink-muted);
+      font-size: 0.98rem;
+      max-width: 640px;
+      margin: 0 auto;
+    }
+
+    .tools-preview {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin: 22px 0 26px;
+    }
+
+    .tool-mini-card {
+      background: #fff;
+      border-radius: var(--radius-md);
+      padding: 16px;
+      border-top: 5px solid var(--gold);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.06);
+      text-align: center;
+    }
+
+    .tool-mini-card.t2 { border-top-color: var(--blue); }
+    .tool-mini-card.t3 { border-top-color: var(--orange); }
+
+    .tool-mini-card .icon {
+      font-size: 1.7rem;
+      margin-bottom: 6px;
+    }
+
+    .tool-mini-card h3 {
+      font-size: 1.05rem;
+      color: var(--ink);
+      margin-bottom: 4px;
+    }
+
+    .tool-mini-card .formula {
+      display: inline-block;
+      background: var(--cream-soft);
+      color: #92400e;
+      font-weight: 700;
+      font-size: 0.88rem;
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin: 6px 0;
+    }
+
+    .tool-mini-card.t2 .formula { background: #e0f2fe; color: #075985; }
+    .tool-mini-card.t3 .formula { background: #ffedd5; color: #9a3412; }
+
+    .tool-mini-card p {
+      font-size: 0.82rem;
+      color: var(--ink-muted);
+    }
+
+    .mode-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--crimson), #b91c1c);
+      color: #fff;
+      border: none;
+      border-radius: var(--radius-md);
+      padding: 16px 22px;
+      font-size: 1.08rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(220, 38, 38, 0.35);
+      transition: all 0.2s ease;
+      font-family: inherit;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 24px rgba(220, 38, 38, 0.45);
+    }
+
+    .btn-primary.full-width {
+      grid-column: 1 / -1;
+      background: linear-gradient(135deg, #d97706, #dc2626);
+      font-size: 1.18rem;
+      padding: 18px 24px;
+    }
+
+    .btn-secondary {
+      background: #fff;
+      color: var(--ink);
+      border: 2px solid #f59e0b;
+      border-radius: var(--radius-md);
+      padding: 14px 18px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-family: inherit;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .btn-secondary:hover {
+      background: var(--cream-soft);
+      transform: translateY(-2px);
+    }
+
+    .btn-subtext {
+      font-size: 0.8rem;
+      font-weight: 500;
+      opacity: 0.88;
+    }
+
+    /* =========================================
+       7. 測驗介面 (Quiz Screen)
+       ========================================= */
+    .quiz-meta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 18px;
+      padding-bottom: 12px;
+      border-bottom: 2px dashed rgba(245, 158, 11, 0.35);
+    }
+
+    .tag-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .badge {
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    .badge-listening { background: #dbeafe; color: #1d4ed8; }
+    .badge-reading { background: #fce7f3; color: #be185d; }
+    .badge-tool { background: var(--cream-soft); color: #92400e; border: 1px solid #fcd34d; }
+
+    .q-counter {
+      font-weight: 800;
+      color: #7c2d12;
+      font-size: 0.96rem;
+    }
+
+    /* 聽力播放器區塊 */
+    .audio-panel {
+      background: linear-gradient(135deg, #fff7ed, #fef3c7);
+      border: 2px solid #f59e0b;
+      border-radius: var(--radius-md);
+      padding: 20px;
+      margin-bottom: 20px;
+      text-align: center;
+    }
+
+    .audio-controls {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .btn-play-audio {
+      background: linear-gradient(135deg, var(--crimson), #ea580c);
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      padding: 13px 26px;
+      font-size: 1.08rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 6px 16px rgba(220, 38, 38, 0.32);
+      transition: all 0.2s ease;
+      font-family: inherit;
+    }
+
+    .btn-play-audio:hover {
+      transform: scale(1.03);
+    }
+
+    .sound-waves {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      height: 18px;
+    }
+
+    .sound-waves span {
+      display: block;
+      width: 3px;
+      height: 6px;
+      background: #fff;
+      border-radius: 3px;
+      transition: height 0.2s;
+    }
+
+    .btn-play-audio.speaking .sound-waves span {
+      animation: wavePulse 0.7s ease-in-out infinite;
+    }
+    .btn-play-audio.speaking .sound-waves span:nth-child(2) { animation-delay: 0.15s; }
+    .btn-play-audio.speaking .sound-waves span:nth-child(3) { animation-delay: 0.3s; }
+    .btn-play-audio.speaking .sound-waves span:nth-child(4) { animation-delay: 0.45s; }
+
+    @keyframes wavePulse {
+      0%, 100% { height: 5px; }
+      50% { height: 18px; }
+    }
+
+    .speed-toggle {
+      display: inline-flex;
+      background: #fff;
+      border: 1.5px solid #f59e0b;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .speed-btn {
+      border: none;
+      background: transparent;
+      padding: 8px 14px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--ink-muted);
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .speed-btn.active {
+      background: var(--gold);
+      color: #1e293b;
+    }
+
+    .btn-transcript {
+      background: #fff;
+      border: 1.5px dashed #d97706;
+      color: #92400e;
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .btn-transcript:hover {
+      background: #fef3c7;
+    }
+
+    .transcript-box {
+      margin-top: 12px;
+      background: #fff;
+      border-radius: var(--radius-sm);
+      padding: 12px 16px;
+      border-left: 4px solid var(--gold);
+      text-align: left;
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .tts-warning {
+      font-size: 0.8rem;
+      color: #b45309;
+      margin-top: 8px;
+    }
+
+    /* 題目文字區 */
+    .question-box {
+      background: #fff;
+      border-radius: var(--radius-md);
+      padding: 20px;
+      margin-bottom: 18px;
+      border: 1.5px solid #fde68a;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.04);
+    }
+
+    .question-text {
+      font-size: 1.24rem;
+      font-weight: 700;
+      color: var(--ink);
+      white-space: pre-line;
+    }
+
+    /* 選項按鈕 */
+    .options-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .option-btn {
+      background: #fff;
+      border: 2px solid #e2e8f0;
+      border-radius: var(--radius-md);
+      padding: 15px 16px;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      font-family: inherit;
+      color: var(--ink);
+      min-height: 68px;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      border-color: var(--gold);
+      background: #fffbeb;
+      transform: translateY(-2px);
+      box-shadow: 0 5px 14px rgba(245, 158, 11, 0.18);
+    }
+
+    .option-btn:disabled {
+      cursor: default;
+    }
+
+    .option-letter {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: #f1f5f9;
+      color: #334155;
+      font-weight: 800;
+      font-size: 0.9rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .option-content {
+      font-size: 1.04rem;
+      font-weight: 600;
+      line-height: 1.4;
+    }
+
+    .option-btn.correct {
+      background: var(--green-bg);
+      border-color: var(--green);
+      color: #14532d;
+    }
+
+    .option-btn.correct .option-letter {
+      background: var(--green);
+      color: #fff;
+    }
+
+    .option-btn.wrong {
+      background: var(--red-bg);
+      border-color: var(--crimson);
+      color: #7f1d1d;
+    }
+
+    .option-btn.wrong .option-letter {
+      background: var(--crimson);
+      color: #fff;
+    }
+
+    /* 回饋與解析卡片 */
+    .feedback-panel {
+      border-radius: var(--radius-md);
+      padding: 18px 20px;
+      margin-top: 8px;
+      animation: popIn 0.25s ease;
+    }
+
+    .feedback-panel.is-correct {
+      background: #f0fdf4;
+      border: 2px solid #86efac;
+    }
+
+    .feedback-panel.is-wrong {
+      background: #fef2f2;
+      border: 2px solid #fca5a5;
+    }
+
+    .feedback-header {
+      font-size: 1.12rem;
+      font-weight: 800;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .feedback-panel.is-correct .feedback-header { color: #15803d; }
+    .feedback-panel.is-wrong .feedback-header { color: #b91c1c; }
+
+    .feedback-exp {
+      font-size: 0.96rem;
+      color: var(--ink);
+      margin-bottom: 14px;
+    }
+
+    .quiz-footer {
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .btn-next {
+      background: linear-gradient(135deg, var(--gold), #d97706);
+      color: #1e293b;
+      border: none;
+      border-radius: 999px;
+      padding: 12px 28px;
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 5px 14px rgba(217, 119, 6, 0.35);
+      transition: all 0.2s ease;
+      font-family: inherit;
+    }
+
+    .btn-next:hover {
+      transform: translateY(-2px);
+    }
+
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.95); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+
+    /* =========================================
+       8. 結算畫面 (Summary Screen)
+       ========================================= */
+    .summary-header {
+      text-align: center;
+      margin-bottom: 22px;
+    }
+
+    .summary-trophy {
+      font-size: 3.5rem;
+      margin-bottom: 8px;
+    }
+
+    .summary-title {
+      font-size: 1.75rem;
+      color: #7c2d12;
+      margin-bottom: 6px;
+    }
+
+    .summary-scores {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin: 20px 0;
+    }
+
+    .score-box {
+      background: #fff;
+      border-radius: var(--radius-md);
+      padding: 16px;
+      text-align: center;
+      border: 1.5px solid #fde68a;
+    }
+
+    .score-box .num {
+      font-size: 1.8rem;
+      font-weight: 800;
+      color: var(--crimson);
+    }
+
+    .score-box .lbl {
+      font-size: 0.86rem;
+      color: var(--ink-muted);
+      font-weight: 600;
+    }
+
+    .missed-section {
+      margin-top: 22px;
+      text-align: left;
+    }
+
+    .missed-section h3 {
+      font-size: 1.1rem;
+      color: #7c2d12;
+      margin-bottom: 12px;
+    }
+
+    .missed-item {
+      background: #fff;
+      border-left: 4px solid var(--crimson);
+      border-radius: var(--radius-sm);
+      padding: 14px 16px;
+      margin-bottom: 10px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    }
+
+    .missed-item .m-q {
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .missed-item .m-ans {
+      color: var(--green);
+      font-weight: 700;
+      font-size: 0.92rem;
+      margin-bottom: 4px;
+    }
+
+    .missed-item .m-exp {
+      font-size: 0.88rem;
+      color: var(--ink-muted);
+    }
+
+    .summary-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+      margin-top: 24px;
+    }
+
+    /* =========================================
+       9. 文法工具箱彈窗 (Grammar Cheat Sheet Modal)
+       ========================================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(4px);
+      z-index: 200;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-card {
+      background: var(--cream);
+      border-radius: var(--radius-lg);
+      max-width: 720px;
+      width: 100%;
+      max-height: 88vh;
+      overflow-y: auto;
+      padding: 24px;
+      border: 2px solid var(--gold);
+      box-shadow: 0 24px 50px rgba(0, 0, 0, 0.45);
+      animation: popIn 0.22s ease;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px solid #fde68a;
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+    }
+
+    .modal-header h2 {
+      font-size: 1.3rem;
+      color: #7c2d12;
+    }
+
+    .btn-close-modal {
+      background: #fee2e2;
+      color: #991b1b;
+      border: none;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      font-size: 1.1rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .cheat-block {
+      background: #fff;
+      border-radius: var(--radius-md);
+      padding: 16px;
+      margin-bottom: 14px;
+      border-left: 5px solid var(--gold);
+    }
+
+    .cheat-block.c2 { border-left-color: var(--blue); }
+    .cheat-block.c3 { border-left-color: var(--orange); }
+
+    .cheat-block h3 {
+      font-size: 1.05rem;
+      margin-bottom: 6px;
+    }
+
+    .cheat-formula {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-weight: 700;
+      margin: 8px 0;
+      color: #0f172a;
+    }
+
+    .cheat-example {
+      font-size: 0.92rem;
+      color: var(--ink-muted);
+    }
+
+    /* =========================================
+       10. 響應式設計 (Responsive Design)
+       ========================================= */
+    @media (max-width: 720px) {
+      .tools-preview {
+        grid-template-columns: 1fr;
+      }
+      .options-grid {
+        grid-template-columns: 1fr;
+      }
+      .mode-grid {
+        grid-template-columns: 1fr;
+      }
+      .summary-scores {
+        grid-template-columns: 1fr;
+      }
+      .pot-stage {
+        flex-direction: column;
+        text-align: center;
+      }
+      .pot-info-header {
+        justify-content: center;
+      }
+      .card {
+        padding: 18px;
+      }
+      .home-hero h2 {
+        font-size: 1.45rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- 飄雪背景容器 -->
+  <div id="snow-container" aria-hidden="true"></div>
+
+  <div class="app-wrapper">
+    <!-- 頂部 HUD 狀態列 -->
+    <header class="hud-bar">
+      <div class="hud-brand" id="btn-home-logo" title="回到首頁">
+        <span class="lantern">🏮</span>
+        <div class="hud-title-group">
+          <h1>冬至湯圓大作戰</h1>
+          <small>Unit 18 溝通工具箱挑戰</small>
+        </div>
+      </div>
+
+      <div class="hud-stats">
+        <span class="stat-pill" id="hud-progress">🎧 0/10 ｜ 📖 0/10</span>
+        <span class="stat-pill" id="hud-score">🥣 0 顆</span>
+        <span class="stat-pill combo hidden" id="hud-combo">🔥 0 連擊</span>
+      </div>
+
+      <div class="hud-actions">
+        <button class="hud-btn active" id="btn-pinyin" type="button">🔤 拼音：開</button>
+        <button class="hud-btn" id="btn-sfx" type="button">🔊 音效：開</button>
+        <button class="hud-btn" id="btn-cheat" type="button">🧰 文法工具箱</button>
+      </div>
+    </header>
+
+    <!-- 互動熱騰騰湯圓鍋 -->
+    <section class="pot-stage" aria-label="湯圓進度鍋">
+      <div class="pot-visual-wrap">
+        <svg class="pot-svg" viewBox="0 0 160 100" xmlns="http://www.w3.org/2000/svg">
+          <!-- 蒸氣 -->
+          <path class="steam-path s1" d="M52 28 Q46 18 54 10" />
+          <path class="steam-path s2" d="M80 24 Q74 14 82 6" />
+          <path class="steam-path s3" d="M108 28 Q102 18 110 10" />
+          <!-- 鍋耳 -->
+          <ellipse cx="22" cy="52" rx="10" ry="6" fill="#991b1b" stroke="#fcd34d" stroke-width="2" />
+          <ellipse cx="138" cy="52" rx="10" ry="6" fill="#991b1b" stroke="#fcd34d" stroke-width="2" />
+          <!-- 鍋身 -->
+          <path d="M26 46 L134 46 L124 84 Q120 94 104 94 L56 94 Q40 94 36 84 Z" fill="#b91c1c" stroke="#fcd34d" stroke-width="2.5" />
+          <!-- 鍋內甜湯底 -->
+          <ellipse cx="80" cy="46" rx="54" ry="14" fill="#fef3c7" stroke="#f59e0b" stroke-width="2.5" />
+          <ellipse cx="80" cy="47" rx="48" ry="10" fill="#fde68a" />
+          <!-- 動態湯圓群組 -->
+          <g id="pot-tangyuan-group"></g>
+          <!-- 水花特效群組 -->
+          <g id="pot-splash-group"></g>
+        </svg>
+      </div>
+      <div class="pot-info">
+        <div class="pot-info-header">
+          <span class="pot-info-title">🍲 熱騰騰冬至湯圓鍋</span>
+          <span class="pot-count-label" id="pot-count-text">已收集 0 / 20 顆湯圓</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="pot-progress-fill"></div>
+        </div>
+        <p class="pot-sub">每答對 1 題，就會有一顆紅白、芝麻或花生湯圓掉進鍋裡喔！</p>
+      </div>
+    </section>
+
+    <!-- 畫面 1：首頁 / 模式選擇 -->
+    <main class="card" id="screen-home">
+      <div class="home-hero">
+        <span class="home-badge">❄️ 冬至特別企劃 ｜ A1–A2 華語互動遊戲</span>
+        <h2>冬至湯圓大作戰：溝通工具箱挑戰</h2>
+        <p>
+          歡迎來到暖呼呼的冬至夜！運用第十八單元的三大溝通工具，完成 10 題聽力與 10 題閱讀挑戰，煮出一鍋香噴噴的冬至湯圓吧！
+        </p>
+      </div>
+
+      <div class="tools-preview">
+        <div class="tool-mini-card">
+          <div class="icon">🔍</div>
+          <h3>工具一：詢問方法</h3>
+          <span class="formula">怎麼 (zěnme)</span>
+          <p>主詞 + 怎麼 + 動詞？<br>例：湯圓怎麼煮？</p>
+        </div>
+        <div class="tool-mini-card t2">
+          <div class="icon">🔀</div>
+          <h3>工具二：選擇十字路口</h3>
+          <span class="formula">還是 / 或是</span>
+          <p>問句用「還是」；直述句用「或是」。</p>
+        </div>
+        <div class="tool-mini-card t3">
+          <div class="icon">🔦</div>
+          <h3>工具三：細節聚光燈</h3>
+          <span class="formula">是……的 (shì...de)</span>
+          <p>強調已發生事情的時間、地點、方式、對象。</p>
+        </div>
+      </div>
+
+      <div class="mode-grid">
+        <button class="btn-primary full-width" id="btn-start-full" type="button">
+          <span>🏮 開始完整冬至大冒險（共 20 題）</span>
+          <span class="btn-subtext">10 題聽力測驗 ➔ 10 題閱讀測驗</span>
+        </button>
+        <button class="btn-secondary" id="btn-start-listening" type="button">
+          <span>🎧 聽力挑戰（10 題）</span>
+          <span class="btn-subtext">支援語音播放、慢速模式與原文提示</span>
+        </button>
+        <button class="btn-secondary" id="btn-start-reading" type="button">
+          <span>📖 閱讀挑戰（10 題）</span>
+          <span class="btn-subtext">文法填空與冬至短文理解</span>
+        </button>
+      </div>
+    </main>
+
+    <!-- 畫面 2：測驗區 -->
+    <main class="card hidden" id="screen-quiz">
+      <div class="quiz-meta">
+        <div class="tag-group">
+          <span class="badge badge-listening" id="quiz-type-badge">🎧 聽力測驗</span>
+          <span class="badge badge-tool" id="quiz-tool-badge">工具一：怎麼</span>
+        </div>
+        <span class="q-counter" id="quiz-counter">第 1 / 20 題</span>
+      </div>
+
+      <!-- 聽力播放器（僅聽力題顯示） -->
+      <div class="audio-panel hidden" id="audio-panel">
+        <div class="audio-controls">
+          <button class="btn-play-audio" id="btn-play-audio" type="button">
+            <span>🔊 播放語音</span>
+            <span class="sound-waves" aria-hidden="true">
+              <span></span><span></span><span></span><span></span>
+            </span>
+          </button>
+
+          <div class="speed-toggle" role="group" aria-label="語音速度">
+            <button class="speed-btn active" id="btn-speed-normal" type="button">🐇 正常 (0.95x)</button>
+            <button class="speed-btn" id="btn-speed-slow" type="button">🐢 慢速 (0.7x)</button>
+          </div>
+        </div>
+
+        <button class="btn-transcript" id="btn-toggle-transcript" type="button">👀 顯示語音原文</button>
+
+        <div class="transcript-box hidden" id="transcript-box">
+          <div id="transcript-zh"></div>
+          <span class="pinyin" id="transcript-py"></span>
+        </div>
+        <div class="tts-warning hidden" id="tts-warning">
+          ⚠️ 您的瀏覽器目前未偵測到中文語音引擎，請點擊上方「顯示語音原文」繼續作答。
+        </div>
+      </div>
+
+      <!-- 題目區塊 -->
+      <div class="question-box">
+        <div class="question-text" id="question-zh"></div>
+        <span class="pinyin" id="question-py"></span>
+      </div>
+
+      <!-- 四選一選項 -->
+      <div class="options-grid" id="options-grid"></div>
+
+      <!-- 作答回饋與文法解析 -->
+      <div class="feedback-panel hidden" id="feedback-panel">
+        <div class="feedback-header" id="feedback-header"></div>
+        <p class="feedback-exp" id="feedback-exp"></p>
+        <div class="quiz-footer">
+          <button class="btn-next" id="btn-next" type="button">下一題 ➔</button>
+        </div>
+      </div>
+    </main>
+
+    <!-- 畫面 3：結算畫面 -->
+    <main class="card hidden" id="screen-summary">
+      <div class="summary-header">
+        <div class="summary-trophy" id="summary-trophy">🏆</div>
+        <h2 class="summary-title" id="summary-rank-title">冬至湯圓大師</h2>
+        <p id="summary-subtitle">太棒了！你煮出了一鍋超美味的冬至湯圓！</p>
+      </div>
+
+      <div class="summary-scores">
+        <div class="score-box">
+          <div class="num" id="sum-total">0 / 20</div>
+          <div class="lbl">總答對題數</div>
+        </div>
+        <div class="score-box">
+          <div class="num" id="sum-listening">0 / 10</div>
+          <div class="lbl">🎧 聽力成績</div>
+        </div>
+        <div class="score-box">
+          <div class="num" id="sum-reading">0 / 10</div>
+          <div class="lbl">📖 閱讀成績</div>
+        </div>
+      </div>
+
+      <div class="missed-section hidden" id="missed-section">
+        <h3>📝 錯題文法複習清單</h3>
+        <div id="missed-list"></div>
+      </div>
+
+      <div class="summary-actions">
+        <button class="btn-primary" id="btn-play-again" type="button">🔄 再玩一次</button>
+        <button class="btn-secondary" id="btn-back-home" type="button">🏠 回到首頁</button>
+      </div>
+    </main>
+  </div>
+
+  <!-- 文法工具箱彈窗 -->
+  <div class="modal-backdrop hidden" id="cheat-modal" role="dialog" aria-modal="true" aria-labelledby="cheat-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="cheat-title">🧰 第十八單元：文法工具箱 (Grammar Cheat Sheet)</h2>
+        <button class="btn-close-modal" id="btn-close-cheat" type="button" aria-label="關閉">✕</button>
+      </div>
+
+      <div class="cheat-block">
+        <h3>🔍 工具一：怎麼 (zěnme) — 詢問方法 (Asking How)</h3>
+        <div class="cheat-formula">主詞 + 怎麼 + 動詞？ (Subj. + zěnme + Verb?)</div>
+        <p class="cheat-example">
+          • 請問，餃子／湯圓<strong>怎麼做</strong>？ (How do you make dumplings/tangyuan?)<br>
+          • 請問，這個字<strong>怎麼念</strong>？ (How do you read this character?)<br>
+          • 這個水果中文<strong>怎麼說</strong>？ (How do you say this in Chinese?)
+        </p>
+      </div>
+
+      <div class="cheat-block c2">
+        <h3>🔀 工具二：還是 (háishì) vs 或是 (huòshì) — 選擇 (Or)</h3>
+        <div class="cheat-formula">
+          問句 (Questions)：A <strong>還是</strong> B？<br>
+          直述句 (Statements)：A <strong>或是</strong> B（都可以）。
+        </div>
+        <p class="cheat-example">
+          • 你要喝咖啡<strong>還是</strong>可樂？ (Do you want coffee or cola?)<br>
+          • 咖啡<strong>或是</strong>可樂都可以。 (Coffee or cola is fine.)
+        </p>
+      </div>
+
+      <div class="cheat-block c3">
+        <h3>🔦 工具三：是……的 (shì...de) — 細節聚光燈 (Emphasizing Details)</h3>
+        <div class="cheat-formula">主詞 + 是 + [時間 / 地點 / 方式 / 對象] + 動詞 + 的</div>
+        <p class="cheat-example">
+          用來強調<strong>已經發生的事情</strong>的細節：<br>
+          • 時間：他<strong>是</strong> 2013 年來台灣<strong>的</strong>。<br>
+          • 地點：王家樂<strong>是</strong>從法國來<strong>的</strong>。<br>
+          • 方式：我<strong>是</strong>坐公車來<strong>的</strong>。<br>
+          • 對象：天明<strong>是</strong>跟心美一起去<strong>的</strong>。
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ============================================================
+       1. 題庫資料：10 題聽力 + 10 題閱讀（繁體中文 + 拼音 + 解析）
+       ============================================================ */
+    const QUESTIONS = [
+      // === Part 1: 10 Listening Questions ===
+      {
+        id: 1,
+        type: "listening",
+        tool: "工具一：怎麼",
+        audioZh: "請問，冬至的湯圓怎麼煮？",
+        audioPy: "Qǐngwèn, Dōngzhì de tāngyuán zěnme zhǔ?",
+        questionZh: "他在問什麼？",
+        questionPy: "Tā zài wèn shénme?",
+        options: [
+          { zh: "煮湯圓的方法", py: "Zhǔ tāngyuán de fāngfǎ", correct: true },
+          { zh: "湯圓多少錢", py: "Tāngyuán duōshao qián", correct: false },
+          { zh: "誰買了湯圓", py: "Shéi mǎi le tāngyuán", correct: false },
+          { zh: "湯圓好不好吃", py: "Tāngyuán hǎo bu hǎochī", correct: false }
+        ],
+        explanation: "「怎麼 + 動詞」用來詢問方法。「怎麼煮」就是問煮湯圓的方法。"
+      },
+      {
+        id: 2,
+        type: "listening",
+        tool: "工具二：還是",
+        audioZh: "今天冬至，你要吃甜湯圓還是鹹湯圓？",
+        audioPy: "Jīntiān Dōngzhì, nǐ yào chī tián tāngyuán háishì xián tāngyuán?",
+        questionZh: "說話的人在問什麼？",
+        questionPy: "Shuōhuà de rén zài wèn shénme?",
+        options: [
+          { zh: "要吃哪一種口味的湯圓", py: "Yào chī nǎ yì zhǒng kǒuwèi de tāngyuán", correct: true },
+          { zh: "湯圓是誰做的", py: "Tāngyuán shì shéi zuò de", correct: false },
+          { zh: "怎麼去買湯圓", py: "Zěnme qù mǎi tāngyuán", correct: false },
+          { zh: "什麼時候吃湯圓", py: "Shénme shíhòu chī tāngyuán", correct: false }
+        ],
+        explanation: "「A 還是 B？」用於問句，給予對方選擇。"
+      },
+      {
+        id: 3,
+        type: "listening",
+        tool: "工具二：或是",
+        audioZh: "花生湯圓或是芝麻湯圓，我都可以。",
+        audioPy: "Huāshēng tāngyuán huòshì zhīma tāngyuán, wǒ dōu kěyǐ.",
+        questionZh: "說話的人喜歡什麼口味？",
+        questionPy: "Shuōhuà de rén xǐhuan shénme kǒuwèi?",
+        options: [
+          { zh: "花生和芝麻都可以", py: "Huāshēng hé zhīma dōu kěyǐ", correct: true },
+          { zh: "兩種都不喜歡", py: "Liǎng zhǒng dōu bù xǐhuan", correct: false },
+          { zh: "只喜歡鹹湯圓", py: "Zhǐ xǐhuan xián tāngyuán", correct: false },
+          { zh: "只要喝紅豆湯", py: "Zhǐ yào hē hóngdòutāng", correct: false }
+        ],
+        explanation: "「A 或是 B」用於直述句，陳述自己的選項。"
+      },
+      {
+        id: 4,
+        type: "listening",
+        tool: "工具三：是……的（時間）",
+        audioZh: "這些紅白小湯圓，媽媽是今天早上買的。",
+        audioPy: "Zhèxiē hóngbái xiǎo tāngyuán, māma shì jīntiān zǎoshang mǎi de.",
+        questionZh: "媽媽是什麼時候買湯圓的？",
+        questionPy: "Māma shì shénme shíhòu mǎi tāngyuán de?",
+        options: [
+          { zh: "今天早上", py: "Jīntiān zǎoshang", correct: true },
+          { zh: "昨天晚上", py: "Zuótiān wǎnshang", correct: false },
+          { zh: "明天早上", py: "Míngtiān zǎoshang", correct: false },
+          { zh: "上個星期", py: "Shàng ge xīngqī", correct: false }
+        ],
+        explanation: "「是 + [時間] + 動詞 + 的」用來強調事情發生的時間。"
+      },
+      {
+        id: 5,
+        type: "listening",
+        tool: "工具三：是……的（地點）",
+        audioZh: "這碗熱騰騰的湯圓，我們是在夜市吃的。",
+        audioPy: "Zhè wǎn rèténgténg de tāngyuán, wǒmen shì zài yèshì chī de.",
+        questionZh: "他們是在哪裡吃湯圓的？",
+        questionPy: "Tāmen shì zài nǎlǐ chī tāngyuán de?",
+        options: [
+          { zh: "在夜市", py: "Zài yèshì", correct: true },
+          { zh: "在家裡", py: "Zài jiālǐ", correct: false },
+          { zh: "在學校", py: "Zài xuéxiào", correct: false },
+          { zh: "在超級市場", py: "Zài chāojí shìchǎng", correct: false }
+        ],
+        explanation: "「是 + [地點] + 動詞 + 的」用來強調事情發生的地點。"
+      },
+      {
+        id: 6,
+        type: "listening",
+        tool: "工具三：是……的（對象）",
+        audioZh: "今年冬至，天明是跟心美一起吃湯圓的。",
+        audioPy: "Jīnnián Dōngzhì, Tiānmíng shì gēn Xīnměi yìqǐ chī tāngyuán de.",
+        questionZh: "天明是跟誰一起過冬至的？",
+        questionPy: "Tiānmíng shì gēn shéi yìqǐ guò Dōngzhì de?",
+        options: [
+          { zh: "跟心美", py: "Gēn Xīnměi", correct: true },
+          { zh: "跟媽媽", py: "Gēn māma", correct: false },
+          { zh: "一個人", py: "Yí ge rén", correct: false },
+          { zh: "跟老師", py: "Gēn lǎoshī", correct: false }
+        ],
+        explanation: "「是 + [對象] + 動詞 + 的」用來強調一起做這件事的人。"
+      },
+      {
+        id: 7,
+        type: "listening",
+        tool: "工具三：是……的（方式）",
+        audioZh: "外面很冷，我是坐計程車來吃湯圓的。",
+        audioPy: "Wàimiàn hěn lěng, wǒ shì zuò jìchéngchē lái chī tāngyuán de.",
+        questionZh: "他是怎麼來的？",
+        questionPy: "Tā shì zěnme lái de?",
+        options: [
+          { zh: "坐計程車", py: "Zuò jìchéngchē", correct: true },
+          { zh: "坐公車", py: "Zuò gōngchē", correct: false },
+          { zh: "坐捷運", py: "Zuò jiéyùn", correct: false },
+          { zh: "走路", py: "Zǒulù", correct: false }
+        ],
+        explanation: "「是 + [方式] + 動詞 + 的」用來強調交通方式或做法。"
+      },
+      {
+        id: 8,
+        type: "listening",
+        tool: "工具一：怎麼",
+        audioZh: "請問，「冬至」的「至」這個字怎麼念？",
+        audioPy: 'Qǐngwèn, "Dōngzhì" de "zhì" zhège zì zěnme niàn?',
+        questionZh: "他想知道什麼？",
+        questionPy: "Tā xiǎng zhīdào shénme?",
+        options: [
+          { zh: "這個字的發音", py: "Zhège zì de fāyīn", correct: true },
+          { zh: "這個字的意思", py: "Zhège zì de yìsi", correct: false },
+          { zh: "冬至在哪一天", py: "Dōngzhì zài nǎ yì tiān", correct: false },
+          { zh: "湯圓怎麼做", py: "Tāngyuán zěnme zuò", correct: false }
+        ],
+        explanation: "「這個字怎麼念？」用來詢問漢字的讀音。"
+      },
+      {
+        id: 9,
+        type: "listening",
+        tool: "綜合：是……的 + 還是",
+        audioZh: "你昨天是怎麼去買湯圓的？坐捷運還是騎車？我是坐捷運去的。",
+        audioPy: "Nǐ zuótiān shì zěnme qù mǎi tāngyuán de? Zuò jiéyùn háishì qíchē? Wǒ shì zuò jiéyùn qù de.",
+        questionZh: "他昨天是怎麼去買湯圓的？",
+        questionPy: "Tā zuótiān shì zěnme qù mǎi tāngyuán de?",
+        options: [
+          { zh: "坐捷運", py: "Zuò jiéyùn", correct: true },
+          { zh: "騎車", py: "Qíchē", correct: false },
+          { zh: "坐公車", py: "Zuò gōngchē", correct: false },
+          { zh: "坐計程車", py: "Zuò jìchéngchē", correct: false }
+        ],
+        explanation: "對方回答「我是坐捷運去的」，用「是……的」強調交通方式。"
+      },
+      {
+        id: 10,
+        type: "listening",
+        tool: "綜合：怎麼 + 或是",
+        audioZh: "我不知道湯圓怎麼做，買冷凍的或是去店裡吃都可以。",
+        audioPy: "Wǒ bù zhīdào tāngyuán zěnme zuò, mǎi lěngdòng de huòshì qù diànlǐ chī dōu kěyǐ.",
+        questionZh: "為什麼他說去店裡吃都可以？",
+        questionPy: "Wèishénme tā shuō qù diànlǐ chī dōu kěyǐ?",
+        options: [
+          { zh: "因為他不知道怎麼做湯圓", py: "Yīnwèi tā bù zhīdào zěnme zuò tāngyuán", correct: true },
+          { zh: "因為他不喜歡吃湯圓", py: "Yīnwèi tā bù xǐhuan chī tāngyuán", correct: false },
+          { zh: "因為店裡離家很遠", py: "Yīnwèi diànlǐ lí jiā hěn yuǎn", correct: false },
+          { zh: "因為他已經吃飽了", py: "Yīnwèi tā yǐjīng chībǎo le", correct: false }
+        ],
+        explanation: "句中結合了「怎麼做」和直述句的「或是」。"
+      },
+
+      // === Part 2: 10 Reading Questions ===
+      {
+        id: 11,
+        type: "reading",
+        tool: "工具一：怎麼",
+        questionZh: "請選出正確的詞填入空格：\n「請問，紅豆湯圓＿＿＿做？」",
+        questionPy: "Qǐngwèn, hóngdòu tāngyuán ___ zuò?",
+        options: [
+          { zh: "怎麼", py: "zěnme", correct: true },
+          { zh: "還是", py: "háishì", correct: false },
+          { zh: "或是", py: "huòshì", correct: false },
+          { zh: "什麼時候", py: "shénme shíhòu", correct: false }
+        ],
+        explanation: "詢問做法要用「主詞 + 怎麼 + 動詞？」。"
+      },
+      {
+        id: 12,
+        type: "reading",
+        tool: "工具二：還是",
+        questionZh: "「冬至晚上，你想喝熱茶＿＿＿紅豆湯？」",
+        questionPy: "Dōngzhì wǎnshang, nǐ xiǎng hē rèchá ___ hóngdòutāng?",
+        options: [
+          { zh: "還是", py: "háishì", correct: true },
+          { zh: "或是", py: "huòshì", correct: false },
+          { zh: "怎麼", py: "zěnme", correct: false },
+          { zh: "是", py: "shì", correct: false }
+        ],
+        explanation: "這是選擇問句（句尾有問號），所以要用「還是」。"
+      },
+      {
+        id: 13,
+        type: "reading",
+        tool: "工具二：或是",
+        questionZh: "「星期六＿＿＿星期天去奶奶家吃湯圓都可以。」",
+        questionPy: "Xīngqīliù ___ xīngqītiān qù nǎinai jiā chī tāngyuán dōu kěyǐ.",
+        options: [
+          { zh: "或是", py: "huòshì", correct: true },
+          { zh: "還是", py: "háishì", correct: false },
+          { zh: "怎麼", py: "zěnme", correct: false },
+          { zh: "的", py: "de", correct: false }
+        ],
+        explanation: "這是直述句，陳述兩個都可以的選項，所以要用「或是」。"
+      },
+      {
+        id: 14,
+        type: "reading",
+        tool: "工具三：是……的",
+        questionZh: "「王家樂＿＿＿從法國來台灣過冬至＿＿＿。」",
+        questionPy: "Wáng Jiālè ___ cóng Fàguó lái Táiwān guò Dōngzhì ___.",
+        options: [
+          { zh: "是……的", py: "shì...de", correct: true },
+          { zh: "怎麼……的", py: "zěnme...de", correct: false },
+          { zh: "還是……的", py: "háishì...de", correct: false },
+          { zh: "是……嗎", py: "shì...ma", correct: false }
+        ],
+        explanation: "強調過去已經發生的地點細節（從法國），使用「是……的」。"
+      },
+      {
+        id: 15,
+        type: "reading",
+        tool: "工具一：怎麼",
+        questionZh: "「這個白白圓圓的食物，中文＿＿＿說？」",
+        questionPy: "Zhège báibái yuányuán de shíwù, Zhōngwén ___ shuō?",
+        options: [
+          { zh: "怎麼", py: "zěnme", correct: true },
+          { zh: "或是", py: "huòshì", correct: false },
+          { zh: "還是", py: "háishì", correct: false },
+          { zh: "誰", py: "shéi", correct: false }
+        ],
+        explanation: "詢問某個東西的中文說法，用「中文怎麼說？」。"
+      },
+      {
+        id: 16,
+        type: "reading",
+        tool: "工具三：是……的（對象）",
+        questionZh: "A：「這鍋湯圓是＿＿＿煮的？」\nB：「是爸爸煮的。」",
+        questionPy: 'A: "Zhè guō tāngyuán shì ___ zhǔ de?" B: "Shì bàba zhǔ de."',
+        options: [
+          { zh: "誰", py: "shéi", correct: true },
+          { zh: "哪裡", py: "nǎlǐ", correct: false },
+          { zh: "怎麼", py: "zěnme", correct: false },
+          { zh: "什麼時候", py: "shénme shíhòu", correct: false }
+        ],
+        explanation: "回答是「爸爸」（對象/人物），所以問句用「是誰……的？」。"
+      },
+      {
+        id: 17,
+        type: "reading",
+        tool: "工具三：是……的（時間）",
+        questionZh: "A：「你是＿＿＿來高雄的？」\nB：「我是今年冬至來的。」",
+        questionPy: 'A: "Nǐ shì ___ lái Gāoxióng de?" B: "Wǒ shì jīnnián Dōngzhì lái de."',
+        options: [
+          { zh: "什麼時候", py: "shénme shíhòu", correct: true },
+          { zh: "怎麼", py: "zěnme", correct: false },
+          { zh: "還是", py: "háishì", correct: false },
+          { zh: "跟誰", py: "gēn shéi", correct: false }
+        ],
+        explanation: "回答是「今年冬至」（時間），所以問句用「是什麼時候……的？」。"
+      },
+      {
+        id: 18,
+        type: "reading",
+        tool: "工具二：還是 vs 或是 綜合",
+        questionZh: "A：「你們坐公車＿＿＿坐捷運去吃湯圓？」\nB：「坐公車＿＿＿捷運太慢了，我們坐計程車吧！」",
+        questionPy: 'A: "Nǐmen zuò gōngchē ___ zuò jiéyùn qù chī tāngyuán?" B: "Zuò gōngchē ___ jiéyùn tài màn le, wǒmen zuò jìchéngchē ba!"',
+        options: [
+          { zh: "還是 ／ 或是", py: "háishì / huòshì", correct: true },
+          { zh: "或是 ／ 還是", py: "huòshì / háishì", correct: false },
+          { zh: "還是 ／ 還是", py: "háishì / háishì", correct: false },
+          { zh: "或是 ／ 或是", py: "huòshì / huòshì", correct: false }
+        ],
+        explanation: "第一句是問句用「還是」，第二句是直述句用「或是」。"
+      },
+      {
+        id: 19,
+        type: "reading",
+        tool: "工具三：閱讀理解",
+        questionZh: "閱讀短文：「Kevin 是 2025 年來台灣的。今年冬至，他是在高雄的夜市吃芝麻湯圓的。」\n請問 Kevin 在哪裡吃湯圓？",
+        questionPy: "Kevin shì 2025 nián lái Táiwān de. Jīnnián Dōngzhì, tā shì zài Gāoxióng de yèshì chī zhīma tāngyuán de. Qǐngwèn Kevin zài nǎlǐ chī tāngyuán?",
+        options: [
+          { zh: "高雄的夜市", py: "Gāoxióng de yèshì", correct: true },
+          { zh: "法國", py: "Fàguó", correct: false },
+          { zh: "台北的餐廳", py: "Táiběi de cāntīng", correct: false },
+          { zh: "學校宿舍", py: "Xuéxiào sùshè", correct: false }
+        ],
+        explanation: "短文用「是在高雄的夜市吃的」強調了吃湯圓的地點。"
+      },
+      {
+        id: 20,
+        type: "reading",
+        tool: "綜合閱讀理解",
+        questionZh: "閱讀對話：\nA：「小美，你今天是怎麼來學校的？坐公車還是走路？」\nB：「我是走路來的。今天冬至，我帶了自己做的湯圓！」\nA：「哇！請問湯圓怎麼做？」\n請問下面哪一個是對的？",
+        questionPy: "Qǐngwèn xiàmiàn nǎ yí ge shì duì de?",
+        options: [
+          { zh: "小美是走路來學校的，湯圓是她自己做的", py: "Xiǎoměi shì zǒulù lái xuéxiào de, tāngyuán shì tā zìjǐ zuò de", correct: true },
+          { zh: "小美是坐公車來學校的", py: "Xiǎoměi shì zuò gōngchē lái xuéxiào de", correct: false },
+          { zh: "A 帶了湯圓給小美吃", py: "A dài le tāngyuán gěi Xiǎoměi chī", correct: false },
+          { zh: "小美不知道湯圓怎麼做", py: "Xiǎoměi bù zhīdào tāngyuán zěnme zuò", correct: false }
+        ],
+        explanation: "小美說「我是走路來的」且「我帶了自己做的湯圓」。"
+      }
+    ];
+
+    /* ============================================================
+       2. 遊戲狀態管理 (Game State)
+       ============================================================ */
+    const state = {
+      mode: "full", // "full" | "listening" | "reading"
+      queue: [],
+      currentIndex: 0,
+      score: 0,
+      listeningCorrect: 0,
+      readingCorrect: 0,
+      listeningDone: 0,
+      readingDone: 0,
+      combo: 0,
+      missed: [],
+      answered: false,
+      showPinyin: true,
+      sfxEnabled: true,
+      speechRate: 0.95,
+      selectedVoice: null
+    };
+
+    /* ============================================================
+       3. DOM 元素快取
+       ============================================================ */
+    const el = {
+      screenHome: document.getElementById("screen-home"),
+      screenQuiz: document.getElementById("screen-quiz"),
+      screenSummary: document.getElementById("screen-summary"),
+      hudProgress: document.getElementById("hud-progress"),
+      hudScore: document.getElementById("hud-score"),
+      hudCombo: document.getElementById("hud-combo"),
+      btnPinyin: document.getElementById("btn-pinyin"),
+      btnSfx: document.getElementById("btn-sfx"),
+      btnCheat: document.getElementById("btn-cheat"),
+      btnCloseCheat: document.getElementById("btn-close-cheat"),
+      cheatModal: document.getElementById("cheat-modal"),
+      btnHomeLogo: document.getElementById("btn-home-logo"),
+      potGroup: document.getElementById("pot-tangyuan-group"),
+      splashGroup: document.getElementById("pot-splash-group"),
+      potCountText: document.getElementById("pot-count-text"),
+      potProgressFill: document.getElementById("pot-progress-fill"),
+      quizTypeBadge: document.getElementById("quiz-type-badge"),
+      quizToolBadge: document.getElementById("quiz-tool-badge"),
+      quizCounter: document.getElementById("quiz-counter"),
+      audioPanel: document.getElementById("audio-panel"),
+      btnPlayAudio: document.getElementById("btn-play-audio"),
+      btnSpeedNormal: document.getElementById("btn-speed-normal"),
+      btnSpeedSlow: document.getElementById("btn-speed-slow"),
+      btnToggleTranscript: document.getElementById("btn-toggle-transcript"),
+      transcriptBox: document.getElementById("transcript-box"),
+      transcriptZh: document.getElementById("transcript-zh"),
+      transcriptPy: document.getElementById("transcript-py"),
+      ttsWarning: document.getElementById("tts-warning"),
+      questionZh: document.getElementById("question-zh"),
+      questionPy: document.getElementById("question-py"),
+      optionsGrid: document.getElementById("options-grid"),
+      feedbackPanel: document.getElementById("feedback-panel"),
+      feedbackHeader: document.getElementById("feedback-header"),
+      feedbackExp: document.getElementById("feedback-exp"),
+      btnNext: document.getElementById("btn-next"),
+      summaryTrophy: document.getElementById("summary-trophy"),
+      summaryRankTitle: document.getElementById("summary-rank-title"),
+      summarySubtitle: document.getElementById("summary-subtitle"),
+      sumTotal: document.getElementById("sum-total"),
+      sumListening: document.getElementById("sum-listening"),
+      sumReading: document.getElementById("sum-reading"),
+      missedSection: document.getElementById("missed-section"),
+      missedList: document.getElementById("missed-list")
+    };
+
+    /* ============================================================
+       4. 飄雪背景初始化
+       ============================================================ */
+    function initSnow() {
+      const container = document.getElementById("snow-container");
+      const flakes = ["❄", "❅", "❆", "•"];
+      for (let i = 0; i < 28; i++) {
+        const span = document.createElement("span");
+        span.className = "snowflake";
+        span.textContent = flakes[i % flakes.length];
+        span.style.left = Math.random() * 100 + "vw";
+        span.style.fontSize = (10 + Math.random() * 14) + "px";
+        span.style.animationDuration = (7 + Math.random() * 10) + "s";
+        span.style.animationDelay = (-Math.random() * 12) + "s";
+        container.appendChild(span);
+      }
+    }
+
+    /* ============================================================
+       5. Web Audio API 音效引擎（無外部音檔依賴）
+       ============================================================ */
+    let audioCtx = null;
+    function getAudioCtx() {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (AudioContextClass) audioCtx = new AudioContextClass();
+      }
+      if (audioCtx && audioCtx.state === "suspended") {
+        audioCtx.resume();
+      }
+      return audioCtx;
+    }
+
+    function playSfx(type) {
+      if (!state.sfxEnabled) return;
+      try {
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+
+        if (type === "correct") {
+          [523.25, 659.25, 783.99].forEach((freq, idx) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(freq, now + idx * 0.08);
+            gain.gain.setValueAtTime(0.001, now + idx * 0.08);
+            gain.gain.exponentialRampToValueAtTime(0.14, now + idx * 0.08 + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.08 + 0.25);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + idx * 0.08);
+            osc.stop(now + idx * 0.08 + 0.26);
+          });
+        } else if (type === "wrong") {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(240, now);
+          osc.frequency.exponentialRampToValueAtTime(140, now + 0.24);
+          gain.gain.setValueAtTime(0.15, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.26);
+        } else if (type === "fanfare") {
+          [523.25, 659.25, 783.99, 1046.5].forEach((freq, idx) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = "triangle";
+            osc.frequency.setValueAtTime(freq, now + idx * 0.12);
+            gain.gain.setValueAtTime(0.14, now + idx * 0.12);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.12 + 0.45);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + idx * 0.12);
+            osc.stop(now + idx * 0.12 + 0.46);
+          });
+        }
+      } catch (e) {
+        // 忽略瀏覽器音效限制錯誤
+      }
+    }
+
+    /* ============================================================
+       6. Web Speech API 語音合成引擎（優先 zh-TW）
+       ============================================================ */
+    function loadVoices() {
+      if (!("speechSynthesis" in window)) return;
+      const voices = window.speechSynthesis.getVoices();
+      if (!voices || voices.length === 0) return;
+
+      state.selectedVoice =
+        voices.find(v => v.lang.toLowerCase() === "zh-tw") ||
+        voices.find(v => v.lang.toLowerCase().includes("zh-hant")) ||
+        voices.find(v => v.lang.toLowerCase().startsWith("zh")) ||
+        null;
+    }
+
+    if ("speechSynthesis" in window) {
+      loadVoices();
+      window.speechSynthesis.onvoiceschanged = loadVoices;
+    }
+
+    function stopSpeech() {
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
+      el.btnPlayAudio.classList.remove("speaking");
+    }
+
+    function speakText(text) {
+      if (!("speechSynthesis" in window)) {
+        el.ttsWarning.classList.remove("hidden");
+        return;
+      }
+      stopSpeech();
+      try {
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = "zh-TW";
+        utter.rate = state.speechRate;
+        if (state.selectedVoice) utter.voice = state.selectedVoice;
+
+        utter.onstart = () => el.btnPlayAudio.classList.add("speaking");
+        utter.onend = () => el.btnPlayAudio.classList.remove("speaking");
+        utter.onerror = () => {
+          el.btnPlayAudio.classList.remove("speaking");
+          el.ttsWarning.classList.remove("hidden");
+        };
+        window.speechSynthesis.speak(utter);
+      } catch (e) {
+        el.ttsWarning.classList.remove("hidden");
+      }
+    }
+
+    /* ============================================================
+       7. 湯圓鍋視覺動畫 (Add Tangyuan + Splash)
+       ============================================================ */
+    const TANGYUAN_STYLES = [
+      { fill: "#ffffff", stroke: "#e2e8f0", speckle: false }, // 白湯圓
+      { fill: "#fda4af", stroke: "#f43f5e", speckle: false }, // 粉紅湯圓
+      { fill: "#f8fafc", stroke: "#cbd5e1", speckle: true },  // 芝麻湯圓
+      { fill: "#fcd34d", stroke: "#d97706", speckle: false }  // 花生金黃湯圓
+    ];
+
+    function resetPot() {
+      el.potGroup.innerHTML = "";
+      el.splashGroup.innerHTML = "";
+      updatePotUI();
+    }
+
+    function addTangyuanToPot(countIndex) {
+      const style = TANGYUAN_STYLES[countIndex % TANGYUAN_STYLES.length];
+      // 在鍋面橢圓內均勻分布位置
+      const cols = 7;
+      const row = Math.floor(countIndex / cols);
+      const col = countIndex % cols;
+      const cx = 44 + col * 12 + (row % 2) * 5;
+      const cy = 42 + row * 4.5 + (Math.random() * 2 - 1);
+
+      const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+      g.setAttribute("class", "tangyuan-drop");
+
+      const circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+      circle.setAttribute("cx", cx);
+      circle.setAttribute("cy", cy);
+      circle.setAttribute("r", "6.2");
+      circle.setAttribute("fill", style.fill);
+      circle.setAttribute("stroke", style.stroke);
+      circle.setAttribute("stroke-width", "1.2");
+      g.appendChild(circle);
+
+      // 可愛小高光
+      const shine = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+      shine.setAttribute("cx", cx - 2);
+      shine.setAttribute("cy", cy - 2);
+      shine.setAttribute("r", "1.5");
+      shine.setAttribute("fill", "rgba(255,255,255,0.8)");
+      g.appendChild(shine);
+
+      // 芝麻點點
+      if (style.speckle) {
+        [[-1.5, 1.5], [2, 0.5], [0, -1.5]].forEach(([dx, dy]) => {
+          const dot = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+          dot.setAttribute("cx", cx + dx);
+          dot.setAttribute("cy", cy + dy);
+          dot.setAttribute("r", "0.9");
+          dot.setAttribute("fill", "#334155");
+          g.appendChild(dot);
+        });
+      }
+
+      el.potGroup.appendChild(g);
+
+      // 水花漣漪
+      const ring = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+      ring.setAttribute("cx", cx);
+      ring.setAttribute("cy", cy);
+      ring.setAttribute("r", "4");
+      ring.setAttribute("class", "splash-ring");
+      el.splashGroup.appendChild(ring);
+      setTimeout(() => ring.remove(), 650);
+
+      updatePotUI();
+    }
+
+    function updatePotUI() {
+      const target = state.queue.length || 20;
+      const pct = Math.min(100, Math.round((state.score / target) * 100));
+      el.potCountText.textContent = `已收集 ${state.score} / ${target} 顆湯圓`;
+      el.potProgressFill.style.width = pct + "%";
+    }
+
+    function showFloatingReward() {
+      const div = document.createElement("div");
+      div.className = "floating-reward";
+      div.textContent = "🍡 +1 顆湯圓！";
+      document.body.appendChild(div);
+      setTimeout(() => div.remove(), 1250);
+    }
+
+    /* ============================================================
+       8. HUD 更新與畫面切換
+       ============================================================ */
+    function updateHUD() {
+      el.hudProgress.textContent = `🎧 ${state.listeningDone}/10 ｜ 📖 ${state.readingDone}/10`;
+      el.hudScore.textContent = `🥣 ${state.score} 顆`;
+      if (state.combo >= 2) {
+        el.hudCombo.textContent = `🔥 ${state.combo} 連擊`;
+        el.hudCombo.classList.remove("hidden");
+      } else {
+        el.hudCombo.classList.add("hidden");
+      }
+      updatePotUI();
+    }
+
+    function showScreen(name) {
+      stopSpeech();
+      el.screenHome.classList.toggle("hidden", name !== "home");
+      el.screenQuiz.classList.toggle("hidden", name !== "quiz");
+      el.screenSummary.classList.toggle("hidden", name !== "summary");
+    }
+
+    /* ============================================================
+       9. 遊戲流程：開始、載入題目、作答、結算
+       ============================================================ */
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function startGame(mode) {
+      state.mode = mode;
+      if (mode === "listening") {
+        state.queue = QUESTIONS.filter(q => q.type === "listening");
+      } else if (mode === "reading") {
+        state.queue = QUESTIONS.filter(q => q.type === "reading");
+      } else {
+        state.queue = [...QUESTIONS];
+      }
+
+      state.currentIndex = 0;
+      state.score = 0;
+      state.listeningCorrect = 0;
+      state.readingCorrect = 0;
+      state.listeningDone = 0;
+      state.readingDone = 0;
+      state.combo = 0;
+      state.missed = [];
+      state.answered = false;
+
+      resetPot();
+      updateHUD();
+      showScreen("quiz");
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      stopSpeech();
+      state.answered = false;
+      const q = state.queue[state.currentIndex];
+
+      // 標籤與題號
+      if (q.type === "listening") {
+        el.quizTypeBadge.textContent = "🎧 聽力測驗";
+        el.quizTypeBadge.className = "badge badge-listening";
+        el.audioPanel.classList.remove("hidden");
+        el.transcriptBox.classList.add("hidden");
+        el.btnToggleTranscript.textContent = "👀 顯示語音原文";
+        el.transcriptZh.textContent = q.audioZh;
+        el.transcriptPy.textContent = q.audioPy;
+        el.ttsWarning.classList.add("hidden");
+      } else {
+        el.quizTypeBadge.textContent = "📖 閱讀測驗";
+        el.quizTypeBadge.className = "badge badge-reading";
+        el.audioPanel.classList.add("hidden");
+      }
+
+      el.quizToolBadge.textContent = q.tool;
+      el.quizCounter.textContent = `第 ${state.currentIndex + 1} / ${state.queue.length} 題`;
+
+      // 題目文字
+      el.questionZh.textContent = q.questionZh;
+      el.questionPy.textContent = q.questionPy;
+
+      // 隨機排列選項順序
+      const shuffledOptions = shuffleArray(q.options);
+      const letters = ["A", "B", "C", "D"];
+      el.optionsGrid.innerHTML = "";
+
+      shuffledOptions.forEach((opt, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "option-btn";
+        btn.dataset.correct = opt.correct ? "true" : "false";
+        btn.innerHTML = `
+          <span class="option-letter">${letters[idx]}</span>
+          <span class="option-content">
+            ${opt.zh}
+            <span class="pinyin">${opt.py}</span>
+          </span>
+        `;
+        btn.addEventListener("click", () => handleAnswer(btn, opt, q));
+        el.optionsGrid.appendChild(btn);
+      });
+
+      // 隱藏回饋區
+      el.feedbackPanel.classList.add("hidden");
+      el.btnNext.textContent =
+        state.currentIndex === state.queue.length - 1 ? "查看冬至成績單 🏆" : "下一題 ➔";
+
+      // 若為聽力題，稍微延遲自動播放一次語音
+      if (q.type === "listening") {
+        setTimeout(() => {
+          if (!state.answered && state.queue[state.currentIndex] === q) {
+            speakText(q.audioZh);
+          }
+        }, 350);
+      }
+    }
+
+    function handleAnswer(clickedBtn, opt, q) {
+      if (state.answered) return;
+      state.answered = true;
+      stopSpeech();
+
+      if (q.type === "listening") state.listeningDone++;
+      else state.readingDone++;
+
+      // 鎖定所有選項並標示正解
+      const allBtns = el.optionsGrid.querySelectorAll(".option-btn");
+      allBtns.forEach(b => {
+        b.disabled = true;
+        if (b.dataset.correct === "true") {
+          b.classList.add("correct");
+        }
+      });
+
+      if (opt.correct) {
+        state.score++;
+        state.combo++;
+        if (q.type === "listening") state.listeningCorrect++;
+        else state.readingCorrect++;
+
+        playSfx("correct");
+        addTangyuanToPot(state.score - 1);
+        showFloatingReward();
+
+        el.feedbackPanel.className = "feedback-panel is-correct";
+        el.feedbackHeader.textContent = "🎉 答對了！成功煮進一顆美味湯圓！";
+      } else {
+        clickedBtn.classList.add("wrong");
+        state.combo = 0;
+        playSfx("wrong");
+
+        const correctOpt = q.options.find(o => o.correct);
+        state.missed.push({
+          qText: q.type === "listening" ? `【聽力】${q.audioZh} → ${q.questionZh}` : `【閱讀】${q.questionZh}`,
+          correctText: `${correctOpt.zh} (${correctOpt.py})`,
+          explanation: q.explanation
+        });
+
+        el.feedbackPanel.className = "feedback-panel is-wrong";
+        el.feedbackHeader.textContent = `💡 再接再厲！正確答案是：${correctOpt.zh}`;
+      }
+
+      // 聽力題作答後自動展開原文幫助複習
+      if (q.type === "listening") {
+        el.transcriptBox.classList.remove("hidden");
+        el.btnToggleTranscript.textContent = "🙈 隱藏語音原文";
+      }
+
+      el.feedbackExp.textContent = `📌 文法小提示：${q.explanation}`;
+      el.feedbackPanel.classList.remove("hidden");
+      updateHUD();
+    }
+
+    function showSummary() {
+      showScreen("summary");
+      playSfx("fanfare");
+
+      const total = state.queue.length;
+      const ratio = state.score / total;
+
+      let trophy = "🥣";
+      let title = "冬至暖心練習生";
+      let sub = "多練習幾次溝通工具箱，下次一定能煮出滿滿一鍋湯圓！";
+
+      if (ratio >= 0.9) {
+        trophy = "🏆";
+        title = "冬至湯圓宗師";
+        sub = "太厲害了！你完全掌握了「怎麼」、「還是／或是」與「是……的」！";
+      } else if (ratio >= 0.7) {
+        trophy = "🌟";
+        title = "暖心湯圓大廚";
+        sub = "表現非常優秀！這鍋冬至湯圓又香又甜！";
+      } else if (ratio >= 0.5) {
+        trophy = "🍡";
+        title = "冬至湯圓學徒";
+        sub = "不錯喔！看看下面的文法複習清單，馬上就能更進步！";
+      }
+
+      el.summaryTrophy.textContent = trophy;
+      el.summaryRankTitle.textContent = title;
+      el.summarySubtitle.textContent = sub;
+
+      el.sumTotal.textContent = `${state.score} / ${total}`;
+      el.sumListening.textContent =
+        state.mode === "reading" ? "—" : `${state.listeningCorrect} / 10`;
+      el.sumReading.textContent =
+        state.mode === "listening" ? "—" : `${state.readingCorrect} / 10`;
+
+      if (state.missed.length > 0) {
+        el.missedSection.classList.remove("hidden");
+        el.missedList.innerHTML = "";
+        state.missed.forEach(item => {
+          const div = document.createElement("div");
+          div.className = "missed-item";
+          div.innerHTML = `
+            <div class="m-q">${item.qText.replace(/\n/g, "<br>")}</div>
+            <div class="m-ans">✅ 正確答案：${item.correctText}</div>
+            <div class="m-exp">💡 ${item.explanation}</div>
+          `;
+          el.missedList.appendChild(div);
+        });
+      } else {
+        el.missedSection.classList.add("hidden");
+      }
+    }
+
+    /* ============================================================
+       10. 事件綁定 (Event Listeners)
+       ============================================================ */
+    document.getElementById("btn-start-full").addEventListener("click", () => startGame("full"));
+    document.getElementById("btn-start-listening").addEventListener("click", () => startGame("listening"));
+    document.getElementById("btn-start-reading").addEventListener("click", () => startGame("reading"));
+
+    el.btnNext.addEventListener("click", () => {
+      if (state.currentIndex < state.queue.length - 1) {
+        state.currentIndex++;
+        renderQuestion();
+      } else {
+        showSummary();
+      }
+    });
+
+    document.getElementById("btn-play-again").addEventListener("click", () => startGame(state.mode));
+    document.getElementById("btn-back-home").addEventListener("click", () => showScreen("home"));
+    el.btnHomeLogo.addEventListener("click", () => showScreen("home"));
+
+    // 拼音開關
+    el.btnPinyin.addEventListener("click", () => {
+      state.showPinyin = !state.showPinyin;
+      document.body.classList.toggle("hide-pinyin", !state.showPinyin);
+      el.btnPinyin.classList.toggle("active", state.showPinyin);
+      el.btnPinyin.textContent = state.showPinyin ? "🔤 拼音：開" : "🔤 拼音：關";
+    });
+
+    // 音效開關
+    el.btnSfx.addEventListener("click", () => {
+      state.sfxEnabled = !state.sfxEnabled;
+      el.btnSfx.textContent = state.sfxEnabled ? "🔊 音效：開" : "🔇 音效：關";
+    });
+
+    // 文法工具箱彈窗
+    el.btnCheat.addEventListener("click", () => el.cheatModal.classList.remove("hidden"));
+    el.btnCloseCheat.addEventListener("click", () => el.cheatModal.classList.add("hidden"));
+    el.cheatModal.addEventListener("click", e => {
+      if (e.target === el.cheatModal) el.cheatModal.classList.add("hidden");
+    });
+
+    // 聽力語音控制
+    el.btnPlayAudio.addEventListener("click", () => {
+      const q = state.queue[state.currentIndex];
+      if (q && q.audioZh) speakText(q.audioZh);
+    });
+
+    el.btnSpeedNormal.addEventListener("click", () => {
+      state.speechRate = 0.95;
+      el.btnSpeedNormal.classList.add("active");
+      el.btnSpeedSlow.classList.remove("active");
+    });
+
+    el.btnSpeedSlow.addEventListener("click", () => {
+      state.speechRate = 0.7;
+      el.btnSpeedSlow.classList.add("active");
+      el.btnSpeedNormal.classList.remove("active");
+    });
+
+    el.btnToggleTranscript.addEventListener("click", () => {
+      const isHidden = el.transcriptBox.classList.toggle("hidden");
+      el.btnToggleTranscript.textContent = isHidden ? "👀 顯示語音原文" : "🙈 隱藏語音原文";
+    });
+
+    // 啟動初始化
+    window.onload = function () {
+      initSnow();
+      updateHUD();
+    };
+  </script>
+</body>
+</html>
