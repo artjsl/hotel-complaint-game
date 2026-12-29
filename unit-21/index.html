@@ -1,0 +1,1483 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>台灣人的習慣大探索 — Unit 21 語法互動遊戲</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-cream: #FDF8F0;
+      --milk-tea: #E8833A;
+      --milk-tea-dark: #C86620;
+      --night-red: #D94E41;
+      --jade-green: #2E7D6F;
+      --jade-light: #E6F4F1;
+      --ink-brown: #3A2A1D;
+      --card-bg: #FFFFFF;
+    }
+
+    body {
+      font-family: 'Noto Sans TC', 'Inter', sans-serif;
+      background-color: var(--bg-cream);
+      background-image: radial-gradient(#EBDCCB 1px, transparent 1px);
+      background-size: 22px 22px;
+      color: var(--ink-brown);
+      overflow-x: hidden;
+    }
+
+    /* 逐字拼音與注音排版系統 - 確保絕不重疊且清晰易讀 */
+    .annotated-wrap {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      row-gap: 0.45em;
+      column-gap: 0.08em;
+      line-height: 1.15;
+    }
+
+    .ruby-char {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      margin: 0 0.08em;
+      vertical-align: middle;
+    }
+
+    .ruby-char .py {
+      font-family: 'Inter', sans-serif;
+      font-size: 0.52em;
+      font-weight: 600;
+      color: #B45309;
+      line-height: 1.1;
+      margin-bottom: 0.12em;
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+    }
+
+    .ruby-char .hz {
+      font-size: 1em;
+      font-weight: 700;
+      line-height: 1.15;
+    }
+
+    .ruby-char .zy {
+      font-family: 'Noto Sans TC', sans-serif;
+      font-size: 0.48em;
+      font-weight: 500;
+      color: #2E7D6F;
+      line-height: 1.1;
+      margin-top: 0.12em;
+      white-space: nowrap;
+      letter-spacing: -0.02em;
+    }
+
+    .ruby-punct {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      padding: 0 0.05em;
+      align-self: center;
+    }
+
+    /* 隱藏拼音或注音的開關樣式 */
+    body.hide-pinyin .ruby-char .py {
+      display: none;
+    }
+    body.hide-zhuyin .ruby-char .zy {
+      display: none;
+    }
+
+    /* 題目空格樣式 */
+    .blank-slot {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 4.5rem;
+      padding: 0.25rem 0.75rem;
+      margin: 0 0.35rem;
+      border-bottom: 3px dashed var(--milk-tea);
+      background-color: #FFF4E6;
+      border-radius: 0.5rem;
+      color: var(--milk-tea-dark);
+      font-weight: 800;
+      transition: all 0.25s ease;
+    }
+
+    .blank-slot.filled-correct {
+      border-bottom: 3px solid var(--jade-green);
+      background-color: var(--jade-light);
+      color: var(--jade-green);
+    }
+
+    .blank-slot.filled-wrong {
+      border-bottom: 3px solid var(--night-red);
+      background-color: #FDECEC;
+      color: var(--night-red);
+    }
+
+    /* 遊戲卡片與按鈕動畫 */
+    .game-card {
+      background: var(--card-bg);
+      border: 2px solid #F0E0CE;
+      box-shadow: 0 10px 25px -5px rgba(139, 90, 43, 0.1), 0 4px 10px -4px rgba(139, 90, 43, 0.06);
+    }
+
+    .btn-3d {
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+    .btn-3d:active {
+      transform: translateY(2px);
+    }
+
+    .option-btn {
+      transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .option-btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      border-color: var(--milk-tea);
+      background-color: #FFF9F2;
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.92); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop {
+      animation: popIn 0.3s ease-out forwards;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-6px); }
+      40%, 80% { transform: translateX(6px); }
+    }
+    .animate-shake {
+      animation: shake 0.35s ease-in-out;
+    }
+
+    /* 喇叭按鈕脈衝 */
+    .speak-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: all 0.18s ease;
+    }
+    .speak-btn:hover {
+      transform: scale(1.1);
+    }
+    .speak-btn:active {
+      transform: scale(0.95);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- 頂部控制列（語音、拼音/注音開關、語法小錦囊、徽章圖鑑） -->
+  <header class="sticky top-0 z-40 bg-[#FFFDF9]/95 backdrop-blur-md border-b-2 border-[#EFE0CE] shadow-sm">
+    <div class="max-w-5xl mx-auto px-3 sm:px-5 py-2.5">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <!-- 品牌小標 -->
+        <div class="flex items-center gap-2 cursor-pointer" onclick="goHome()">
+          <span class="text-2xl sm:text-3xl">🧋</span>
+          <div class="text-base sm:text-lg font-extrabold text-[#3A2A1D]" data-annotate="台灣人的習慣大探索"></div>
+        </div>
+
+        <!-- 快捷功能鈕 -->
+        <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+          <!-- 拼音開關 -->
+          <button id="togglePinyinBtn" onclick="togglePinyin()" class="btn-3d px-2.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold border-2 border-[#E8833A] bg-[#FFF4E6] text-[#B45309] flex items-center gap-1">
+            <span>🔤</span>
+            <span data-annotate="拼音"></span>
+          </button>
+          <!-- 注音開關 -->
+          <button id="toggleZhuyinBtn" onclick="toggleZhuyin()" class="btn-3d px-2.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold border-2 border-[#2E7D6F] bg-[#E6F4F1] text-[#2E7D6F] flex items-center gap-1">
+            <span>ㄅ</span>
+            <span data-annotate="注音"></span>
+          </button>
+          <!-- 語法小錦囊 -->
+          <button onclick="openModal('grammarModal')" class="btn-3d px-2.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-[#2E7D6F] text-white shadow-sm hover:bg-[#24665A] flex items-center gap-1">
+            <span>📖</span>
+            <span data-annotate="語法小錦囊"></span>
+          </button>
+          <!-- 徽章圖鑑 -->
+          <button onclick="openModal('badgeModal')" class="btn-3d px-2.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-[#E8833A] text-white shadow-sm hover:bg-[#D17029] flex items-center gap-1">
+            <span>🏅</span>
+            <span data-annotate="習慣圖鑑"></span>
+            <span id="headerBadgeCount" class="ml-0.5 px-1.5 py-0.5 text-xs bg-white/25 rounded-full">0/6</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 擬真台灣語音控制列 -->
+      <div class="mt-2 pt-2 border-t border-[#F3E6D8] flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
+        <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+          <!-- 女聲：曉臻 -->
+          <button id="voiceFemaleBtn" onclick="setVoiceGender('female')" class="btn-3d px-2.5 py-1 rounded-lg font-bold border-2 border-[#D94E41] bg-[#D94E41] text-white flex items-center gap-1">
+            <span>👩</span>
+            <span data-annotate="女聲：曉臻"></span>
+          </button>
+          <!-- 男聲：雲哲 -->
+          <button id="voiceMaleBtn" onclick="setVoiceGender('male')" class="btn-3d px-2.5 py-1 rounded-lg font-bold border-2 border-[#D4C3B0] bg-white text-[#5C4636] flex items-center gap-1">
+            <span>👨</span>
+            <span data-annotate="男聲：雲哲"></span>
+          </button>
+
+          <!-- 語速調整 -->
+          <div class="flex items-center bg-[#F6ECE1] rounded-lg p-0.5 border border-[#E5D3BE]">
+            <button onclick="setSpeechRate(0.75)" id="rateSlow" class="px-2 py-0.5 rounded-md font-bold text-[#5C4636] transition">
+              <span data-annotate="慢速"></span>
+            </button>
+            <button onclick="setSpeechRate(0.95)" id="rateNormal" class="px-2 py-0.5 rounded-md font-bold bg-white text-[#B45309] shadow-sm transition">
+              <span data-annotate="正常"></span>
+            </button>
+            <button onclick="setSpeechRate(1.1)" id="rateFast" class="px-2 py-0.5 rounded-md font-bold text-[#5C4636] transition">
+              <span data-annotate="較快"></span>
+            </button>
+          </div>
+
+          <!-- 自動朗讀開關 -->
+          <button id="autoSpeakBtn" onclick="toggleAutoSpeak()" class="btn-3d px-2.5 py-1 rounded-lg font-bold border-2 border-[#2E7D6F] bg-[#E6F4F1] text-[#2E7D6F] flex items-center gap-1">
+            <span>🔊</span>
+            <span data-annotate="自動朗讀：開"></span>
+          </button>
+        </div>
+
+        <!-- 目前實際語音狀態顯示 -->
+        <div class="flex items-center gap-1.5 text-xs text-[#7A624E] bg-[#FAF2E8] px-2.5 py-1 rounded-lg border border-[#EADBC8]">
+          <span>🎙️</span>
+          <span id="currentVoiceLabel" class="font-semibold truncate max-w-[200px] sm:max-w-[260px]">偵測語音中...</span>
+        </div>
+      </div>
+
+      <!-- 溫馨提醒（若非曉臻/雲哲時顯示） -->
+      <div id="edgeTipBar" class="hidden mt-1.5 px-3 py-1.5 rounded-lg bg-[#FFF8E1] border border-[#FFE082] text-xs text-[#795548] flex items-center gap-2">
+        <span>💡</span>
+        <div data-annotate="溫馨提醒：建議使用微軟瀏覽器體驗最像真人的曉臻、雲哲自然語音。"></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- 主內容區 -->
+  <main class="flex-1 max-w-4xl w-full mx-auto px-3 sm:px-5 py-6">
+
+    <!-- 畫面一：首頁 / 關卡選擇 -->
+    <section id="homeScreen" class="animate-pop space-y-6">
+      <!-- 主視覺橫幅 -->
+      <div class="game-card rounded-3xl p-6 sm:p-8 text-center relative overflow-hidden">
+        <div class="absolute top-3 left-4 text-4xl opacity-20 select-none">🏮</div>
+        <div class="absolute bottom-3 right-4 text-4xl opacity-20 select-none">🛵</div>
+
+        <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#FFF0E0] border border-[#F5CBA7] text-[#C86620] text-sm font-bold mb-4">
+          <span>📚</span>
+          <span data-annotate="看圖學中文語法第二十一課"></span>
+        </div>
+
+        <h1 class="text-2xl sm:text-4xl font-black text-[#3A2A1D] mb-3 leading-relaxed">
+          <div class="justify-center" data-annotate="台灣人的習慣大探索"></div>
+        </h1>
+
+        <p class="text-base sm:text-xl text-[#6E5440] mb-6 max-w-2xl mx-auto">
+          <span data-annotate="來台灣以後，你發現了哪些有趣的生活習慣呢？一起來挑戰三大關卡吧！"></span>
+        </p>
+
+        <!-- 開始全部挑戰按鈕 -->
+        <div class="flex flex-wrap justify-center gap-3">
+          <button onclick="startGame(0)" class="btn-3d px-7 py-3.5 rounded-2xl bg-gradient-to-r from-[#E8833A] to-[#D94E41] text-white text-lg sm:text-xl font-black shadow-lg hover:brightness-105 flex items-center gap-2">
+            <span>🚀</span>
+            <span data-annotate="開始大冒險"></span>
+          </button>
+          <button onclick="openModal('grammarModal')" class="btn-3d px-6 py-3.5 rounded-2xl bg-white border-2 border-[#2E7D6F] text-[#2E7D6F] text-lg font-bold shadow-sm hover:bg-[#E6F4F1] flex items-center gap-2">
+            <span>📖</span>
+            <span data-annotate="先看語法重點"></span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 三大關卡預覽卡片 -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <!-- 關卡 1 -->
+        <div onclick="startStage(1)" class="game-card rounded-2xl p-5 cursor-pointer hover:border-[#E8833A] hover:-translate-y-1 transition flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-3xl">⏰</span>
+              <span class="px-2.5 py-1 rounded-full bg-[#FFF0E0] text-[#C86620] text-xs font-bold" data-annotate="第一關"></span>
+            </div>
+            <h2 class="text-lg font-extrabold text-[#3A2A1D] mb-2" data-annotate="台灣日常時間軸"></h2>
+            <p class="text-sm text-[#6E5440]" data-annotate="練習以前、以後、的時候、本來與後來。"></p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-[#F3E6D8] flex items-center justify-between text-sm font-bold text-[#E8833A]">
+            <span data-annotate="共五題"></span>
+            <span data-annotate="進入挑戰"></span>
+          </div>
+        </div>
+
+        <!-- 關卡 2 -->
+        <div onclick="startStage(2)" class="game-card rounded-2xl p-5 cursor-pointer hover:border-[#D94E41] hover:-translate-y-1 transition flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-3xl">🧋</span>
+              <span class="px-2.5 py-1 rounded-full bg-[#FDECEC] text-[#D94E41] text-xs font-bold" data-annotate="第二關"></span>
+            </div>
+            <h2 class="text-lg font-extrabold text-[#3A2A1D] mb-2" data-annotate="來台灣變了！"></h2>
+            <p class="text-sm text-[#6E5440]" data-annotate="練習表示狀態改變的「了」。"></p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-[#F3E6D8] flex items-center justify-between text-sm font-bold text-[#D94E41]">
+            <span data-annotate="共五題"></span>
+            <span data-annotate="進入挑戰"></span>
+          </div>
+        </div>
+
+        <!-- 關卡 3 -->
+        <div onclick="startStage(3)" class="game-card rounded-2xl p-5 cursor-pointer hover:border-[#2E7D6F] hover:-translate-y-1 transition flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-3xl">📊</span>
+              <span class="px-2.5 py-1 rounded-full bg-[#E6F4F1] text-[#2E7D6F] text-xs font-bold" data-annotate="第三關"></span>
+            </div>
+            <h2 class="text-lg font-extrabold text-[#3A2A1D] mb-2" data-annotate="生活變化比一比"></h2>
+            <p class="text-sm text-[#6E5440]" data-annotate="練習了加上數量詞、好多與好幾。"></p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-[#F3E6D8] flex items-center justify-between text-sm font-bold text-[#2E7D6F]">
+            <span data-annotate="共五題"></span>
+            <span data-annotate="進入挑戰"></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 畫面二：答題遊戲畫面 -->
+    <section id="quizScreen" class="hidden space-y-5 animate-pop">
+      <!-- 頂部狀態與進度條 -->
+      <div class="game-card rounded-2xl p-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+          <div class="flex items-center gap-2">
+            <span id="stageBadge" class="px-3 py-1 rounded-full bg-[#FFF0E0] text-[#C86620] text-sm font-bold"></span>
+            <span id="stageTitleEl" class="text-base sm:text-lg font-extrabold text-[#3A2A1D]"></span>
+          </div>
+          <div class="flex items-center gap-3">
+            <div class="flex items-center gap-1 text-sm font-bold text-[#2E7D6F] bg-[#E6F4F1] px-3 py-1 rounded-full">
+              <span>⭐</span>
+              <span data-annotate="得分"></span>
+              <span id="scoreDisplay" class="ml-1 text-base">0</span>
+            </div>
+            <div class="text-sm font-bold text-[#7A624E]">
+              <span id="progressText">1 / 15</span>
+            </div>
+          </div>
+        </div>
+        <!-- 進度條 -->
+        <div class="w-full h-3 bg-[#F3E6D8] rounded-full overflow-hidden">
+          <div id="progressBar" class="h-full bg-gradient-to-r from-[#E8833A] to-[#D94E41] rounded-full transition-all duration-300" style="width: 6%"></div>
+        </div>
+      </div>
+
+      <!-- 題目主卡片 -->
+      <div id="questionCard" class="game-card rounded-3xl p-5 sm:p-7 space-y-5">
+        <!-- 情境圖示與朗讀按鈕 -->
+        <div class="flex items-start justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <div id="questionEmoji" class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-[#FFF6EB] border-2 border-[#F3DFC8] flex items-center justify-center text-3xl sm:text-4xl shadow-sm shrink-0">
+              🏠
+            </div>
+            <div>
+              <div id="questionTag" class="text-xs sm:text-sm font-bold text-[#2E7D6F] mb-1"></div>
+              <div class="text-xs text-[#8C735B]" data-annotate="請選出最正確的語法填入空格"></div>
+            </div>
+          </div>
+          <!-- 題目獨立朗讀鈕 -->
+          <button onclick="speakCurrentQuestion()" title="朗讀題目" class="speak-btn w-11 h-11 rounded-full bg-[#FFF0E0] border-2 border-[#E8833A] text-[#C86620] text-xl shadow-sm">
+            🔊
+          </button>
+        </div>
+
+        <!-- 題目句子（含動態空格與逐字拼音注音） -->
+        <div id="questionSentence" class="p-4 sm:p-5 rounded-2xl bg-[#FFFBF5] border-2 border-[#F3E6D8] text-xl sm:text-2xl leading-loose text-[#3A2A1D]"></div>
+
+        <!-- 選項區 -->
+        <div id="optionsContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+
+        <!-- 答題回饋與文法解析區 -->
+        <div id="feedbackBox" class="hidden rounded-2xl p-4 sm:p-5 border-2 space-y-3 animate-pop">
+          <div class="flex items-center justify-between gap-2">
+            <div id="feedbackHeader" class="text-lg sm:text-xl font-black flex items-center gap-2"></div>
+            <button onclick="speakCurrentFullSentence()" class="speak-btn px-3 py-1.5 rounded-xl bg-white border-2 border-[#2E7D6F] text-[#2E7D6F] text-sm font-bold flex items-center gap-1 shadow-sm">
+              <span>🔊</span>
+              <span data-annotate="再聽一次完整句子"></span>
+            </button>
+          </div>
+
+          <!-- 完整正確句子展示 -->
+          <div class="p-3 rounded-xl bg-white/80 border border-black/5">
+            <div class="text-xs font-bold text-[#7A624E] mb-1" data-annotate="完整正確句子"></div>
+            <div id="fullSentenceDisplay" class="text-lg sm:text-xl text-[#3A2A1D]"></div>
+          </div>
+
+          <!-- 文法解析 -->
+          <div class="flex items-start justify-between gap-2 bg-white/80 p-3 rounded-xl border border-black/5">
+            <div>
+              <div class="text-xs font-bold text-[#2E7D6F] mb-1" data-annotate="語法解析"></div>
+              <div id="explanationText" class="text-base text-[#4A3728]"></div>
+            </div>
+            <button onclick="speakCurrentExplanation()" title="朗讀解析" class="speak-btn w-9 h-9 rounded-full bg-[#E6F4F1] text-[#2E7D6F] text-base shrink-0">
+              🔊
+            </button>
+          </div>
+
+          <!-- 下一題按鈕 -->
+          <div class="flex justify-end pt-1">
+            <button id="nextBtn" onclick="nextQuestion()" class="btn-3d px-6 py-2.5 rounded-xl bg-[#2E7D6F] text-white text-base sm:text-lg font-bold shadow-md hover:bg-[#236358] flex items-center gap-2">
+              <span id="nextBtnText"></span>
+              <span>➡️</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 新徽章解鎖通知橫幅 -->
+      <div id="badgeUnlockToast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 bg-[#3A2A1D] text-white px-5 py-3 rounded-2xl shadow-2xl border-2 border-[#E8833A] flex items-center gap-3 animate-pop">
+        <span id="toastEmoji" class="text-3xl">🏅</span>
+        <div>
+          <div class="text-xs text-[#F5CBA7] font-bold" data-annotate="解鎖台灣習慣徽章！"></div>
+          <div id="toastName" class="text-base font-black text-white"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 畫面三：結算畫面 -->
+    <section id="resultScreen" class="hidden animate-pop space-y-6">
+      <div class="game-card rounded-3xl p-6 sm:p-8 text-center space-y-5">
+        <div id="resultStars" class="text-4xl sm:text-5xl tracking-widest">⭐⭐⭐</div>
+        <h2 id="resultTitle" class="text-2xl sm:text-3xl font-black text-[#3A2A1D]"></h2>
+        <div class="inline-flex items-center gap-3 px-6 py-3 rounded-2xl bg-[#FFF6EB] border-2 border-[#F0D9C0]">
+          <span class="text-base font-bold text-[#7A624E]" data-annotate="本次總分"></span>
+          <span id="finalScore" class="text-3xl sm:text-4xl font-black text-[#D94E41]">100</span>
+        </div>
+        <p id="resultComment" class="text-base sm:text-lg text-[#5C4636] max-w-xl mx-auto"></p>
+
+        <!-- 本次解鎖徽章預覽 -->
+        <div class="pt-2">
+          <div class="text-sm font-bold text-[#2E7D6F] mb-3" data-annotate="已收集的台灣習慣徽章"></div>
+          <div id="resultBadges" class="flex flex-wrap justify-center gap-3"></div>
+        </div>
+
+        <!-- 操作按鈕 -->
+        <div class="flex flex-wrap justify-center gap-3 pt-4">
+          <button id="reviewWrongBtn" onclick="startWrongReview()" class="hidden btn-3d px-6 py-3 rounded-2xl bg-[#D94E41] text-white font-bold text-base sm:text-lg shadow-md hover:brightness-105 flex items-center gap-2">
+            <span>📝</span>
+            <span data-annotate="錯題複習"></span>
+          </button>
+          <button onclick="startGame(0)" class="btn-3d px-6 py-3 rounded-2xl bg-[#E8833A] text-white font-bold text-base sm:text-lg shadow-md hover:brightness-105 flex items-center gap-2">
+            <span>🔄</span>
+            <span data-annotate="重新挑戰"></span>
+          </button>
+          <button onclick="goHome()" class="btn-3d px-6 py-3 rounded-2xl bg-white border-2 border-[#D4C3B0] text-[#5C4636] font-bold text-base sm:text-lg hover:bg-[#FAF2E8] flex items-center gap-2">
+            <span>🏠</span>
+            <span data-annotate="回到首頁"></span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 彈窗一：Unit 21 語法小錦囊 -->
+  <div id="grammarModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
+    <div class="game-card rounded-3xl max-w-2xl w-full max-h-[88vh] flex flex-col overflow-hidden animate-pop">
+      <div class="p-4 sm:p-5 bg-[#2E7D6F] text-white flex items-center justify-between">
+        <div class="flex items-center gap-2 text-lg sm:text-xl font-black">
+          <span>📖</span>
+          <span data-annotate="第二十一課語法小錦囊"></span>
+        </div>
+        <button onclick="closeModal('grammarModal')" class="w-9 h-9 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center text-lg font-bold">✕</button>
+      </div>
+      <div id="grammarContent" class="p-5 overflow-y-auto space-y-5 bg-[#FFFDF9]"></div>
+    </div>
+  </div>
+
+  <!-- 彈窗二：台灣習慣圖鑑（徽章收集） -->
+  <div id="badgeModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
+    <div class="game-card rounded-3xl max-w-2xl w-full max-h-[88vh] flex flex-col overflow-hidden animate-pop">
+      <div class="p-4 sm:p-5 bg-[#E8833A] text-white flex items-center justify-between">
+        <div class="flex items-center gap-2 text-lg sm:text-xl font-black">
+          <span>🏅</span>
+          <span data-annotate="台灣習慣圖鑑"></span>
+        </div>
+        <button onclick="closeModal('badgeModal')" class="w-9 h-9 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center text-lg font-bold">✕</button>
+      </div>
+      <div class="p-5 overflow-y-auto bg-[#FFFDF9]">
+        <p class="text-sm text-[#6E5440] mb-4" data-annotate="答對題目即可解鎖可愛的台灣特色徽章！"></p>
+        <div id="badgeGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-3"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /*************************************************************************
+     * 一、完整台灣標準拼音與注音字典（詞組優先匹配，確保多音字 100% 精準）
+     *************************************************************************/
+    const PHRASE_DICT = {
+      // 台灣標準讀音與多音字詞組
+      "垃圾車": [["lè","ㄌㄜˋ"],["sè","ㄙㄜˋ"],["chē","ㄔㄜ"]],
+      "垃圾袋": [["lè","ㄌㄜˋ"],["sè","ㄙㄜˋ"],["dài","ㄉㄞˋ"]],
+      "垃圾": [["lè","ㄌㄜˋ"],["sè","ㄙㄜˋ"]],
+      "什麼": [["shén","ㄕㄣˊ"],["me","ㄇㄜ˙"]],
+      "便宜": [["pián","ㄆㄧㄢˊ"],["yi","ㄧˊ"]],
+      "載具": [["zǎi","ㄗㄞˇ"],["jù","ㄐㄩˋ"]],
+      "的時候": [["de","ㄉㄜ˙"],["shí","ㄕˊ"],["hòu","ㄏㄡˋ"]],
+      "時候": [["shí","ㄕˊ"],["hòu","ㄏㄡˋ"]],
+      "睡覺": [["shuì","ㄕㄨㄟˋ"],["jiào","ㄐㄧㄠˋ"]],
+      "音樂": [["yīn","ㄧㄣ"],["yuè","ㄩㄝˋ"]],
+      "方便": [["fāng","ㄈㄤ"],["biàn","ㄅㄧㄢˋ"]],
+      "便利": [["biàn","ㄅㄧㄢˋ"],["lì","ㄌㄧˋ"]],
+      "便宜": [["pián","ㄆㄧㄢˊ"],["yi","ㄧˊ"]],
+      "發現": [["fā","ㄈㄚ"],["xiàn","ㄒㄧㄢˋ"]],
+      "發票": [["fā","ㄈㄚ"],["piào","ㄆㄧㄠˋ"]],
+      "折疊傘": [["zhé","ㄓㄜˊ"],["dié","ㄉㄧㄝˊ"],["sǎn","ㄙㄢˇ"]],
+      "好幾": [["hǎo","ㄏㄠˇ"],["jǐ","ㄐㄧˇ"]],
+      "好多": [["hǎo","ㄏㄠˇ"],["duō","ㄉㄨㄛ"]],
+      "一點兒": [["yì","ㄧˋ"],["diǎn","ㄉㄧㄢˇ"],["er","ㄦ˙"]],
+      "一點": [["yì","ㄧˋ"],["diǎn","ㄉㄧㄢˇ"]],
+      "一直": [["yì","ㄧˋ"],["zhí","ㄓˊ"]],
+      "一起": [["yì","ㄧˋ"],["qǐ","ㄑㄧˇ"]],
+      "一定": [["yí","ㄧˊ"],["dìng","ㄉㄧㄥˋ"]],
+      "一樣": [["yí","ㄧˊ"],["yàng","ㄧㄤˋ"]],
+      "一次": [["yí","ㄧˊ"],["cì","ㄘˋ"]],
+      "個": [["ge","ㄍㄜ˙"]],
+      "兩個": [["liǎng","ㄌㄧㄤˇ"],["ge","ㄍㄜ˙"]],
+      "這個": [["zhè","ㄓㄜˋ"],["ge","ㄍㄜ˙"]],
+      "每個": [["měi","ㄇㄟˇ"],["ge","ㄍㄜ˙"]],
+      "重新": [["chóng","ㄔㄨㄥˊ"],["xīn","ㄒㄧㄣ"]],
+      "重複": [["chóng","ㄔㄨㄥˊ"],["fù","ㄈㄨˋ"]],
+      "重點": [["zhòng","ㄓㄨㄥˋ"],["diǎn","ㄉㄧㄢˇ"]],
+      "重要": [["zhòng","ㄓㄨㄥˋ"],["yào","ㄧㄠˋ"]],
+      "結帳": [["jié","ㄐㄧㄝˊ"],["zhàng","ㄓㄤˋ"]],
+      "結果": [["jié","ㄐㄧㄝˊ"],["guǒ","ㄍㄨㄛˇ"]],
+      "得分": [["dé","ㄉㄜˊ"],["fēn","ㄈㄣ"]],
+      "覺得": [["jué","ㄐㄩㄝˊ"],["de","ㄉㄜ˙"]],
+      "長": [["cháng","ㄔㄤˊ"]],
+      "藍白拖": [["lán","ㄌㄢˊ"],["bái","ㄅㄞˊ"],["tuō","ㄊㄨㄛ"]],
+      "珍珠奶茶": [["zhēn","ㄓㄣ"],["zhū","ㄓㄨ"],["nǎi","ㄋㄞˇ"],["chá","ㄔㄚˊ"]],
+      "臭豆腐": [["chòu","ㄔㄡˋ"],["dòu","ㄉㄡˋ"],["fu","ㄈㄨˇ"]],
+      "鹽酥雞": [["yán","ㄧㄢˊ"],["sū","ㄙㄨ"],["jī","ㄐㄧ"]],
+      "手搖飲": [["shǒu","ㄕㄡˇ"],["yáo","ㄧㄠˊ"],["yǐn","ㄧㄣˇ"]],
+      "排骨飯": [["pái","ㄆㄞˊ"],["gǔ","ㄍㄨˇ"],["fàn","ㄈㄢˋ"]],
+      "統一發票": [["tǒng","ㄊㄨㄥˇ"],["yī","ㄧ"],["fā","ㄈㄚ"],["piào","ㄆㄧㄠˋ"]],
+      "倒垃圾": [["dào","ㄉㄠˋ"],["lè","ㄌㄜˋ"],["sè","ㄙㄜˋ"]],
+      "提著": [["tí","ㄊㄧˊ"],["zhe","ㄓㄜ˙"]],
+      "數量詞": [["shù","ㄕㄨˋ"],["liàng","ㄌㄧㄤˋ"],["cí","ㄘˊ"]],
+      "不錯": [["bú","ㄅㄨˊ"],["cuò","ㄘㄨㄛˋ"]],
+      "不要": [["bú","ㄅㄨˊ"],["yào","ㄧㄠˋ"]],
+      "不會": [["bú","ㄅㄨˊ"],["huì","ㄏㄨㄟˋ"]],
+      "不是": [["bú","ㄅㄨˊ"],["shì","ㄕˋ"]],
+      "不夠": [["bú","ㄅㄨˊ"],["gòu","ㄍㄡˋ"]],
+      "不帶": [["bú","ㄅㄨˊ"],["dài","ㄉㄞˋ"]],
+      "知道": [["zhī","ㄓ"],["dào","ㄉㄠˋ"]],
+      "回來": [["huí","ㄏㄨㄟˊ"],["lái","ㄌㄞˊ"]],
+      "回家": [["huí","ㄏㄨㄟˊ"],["jiā","ㄐㄧㄚ"]],
+      "沒有": [["méi","ㄇㄟˊ"],["yǒu","ㄧㄡˇ"]],
+      "沒關係": [["méi","ㄇㄟˊ"],["guān","ㄍㄨㄢ"],["xì","ㄒㄧˋ"]],
+      "因為": [["yīn","ㄧㄣ"],["wèi","ㄨㄟˋ"]],
+      "以前": [["yǐ","ㄧˇ"],["qián","ㄑㄧㄢˊ"]],
+      "以後": [["yǐ","ㄧˇ"],["hòu","ㄏㄡˋ"]],
+      "本來": [["běn","ㄅㄣˇ"],["lái","ㄌㄞˊ"]],
+      "後來": [["hòu","ㄏㄡˋ"],["lái","ㄌㄞˊ"]],
+      "現在": [["xiàn","ㄒㄧㄢˋ"],["zài","ㄗㄞˋ"]],
+      "從前": [["cóng","ㄘㄨㄥˊ"],["qián","ㄑㄧㄢˊ"]],
+      "已經": [["yǐ","ㄧˇ"],["jīng","ㄐㄧㄥ"]],
+      "大家": [["dà","ㄉㄚˋ"],["jiā","ㄐㄧㄚ"]],
+      "都會": [["dōu","ㄉㄡ"],["huì","ㄏㄨㄟˋ"]],
+      "每天": [["měi","ㄇㄟˇ"],["tiān","ㄊㄧㄢ"]],
+      "天天": [["tiān","ㄊㄧㄢ"],["tiān","ㄊㄧㄢ"]],
+      "半年": [["bàn","ㄅㄢˋ"],["nián","ㄋㄧㄢˊ"]],
+      "今年": [["jīn","ㄐīn"],["nián","ㄋㄧㄢˊ"]],
+      "今年": [["jīn","ㄐㄧㄣ"],["nián","ㄋㄧㄢˊ"]],
+      "今天": [["jīn","ㄐㄧㄣ"],["tiān","ㄊㄧㄢ"]],
+      "夏天": [["xià","ㄒㄧㄚˋ"],["tiān","ㄊㄧㄢ"]],
+      "晚上": [["wǎn","ㄨㄢˇ"],["shàng","ㄕㄤˋ"]],
+      "早睡": [["zǎo","ㄗㄠˇ"],["shuì","ㄕㄨㄟˋ"]],
+      "早餐": [["zǎo","ㄗㄠˇ"],["cān","ㄘān"]],
+      "早餐": [["zǎo","ㄗㄠˇ"],["cān","ㄘㄢ"]],
+      "宵夜": [["xiāo","ㄒㄧㄠ"],["yè","ㄧㄝˋ"]],
+      "夜市": [["yè","ㄧㄝˋ"],["shì","ㄕˋ"]],
+      "下班": [["xià","ㄒㄧㄚˋ"],["bān","ㄅān"]],
+      "下班": [["xià","ㄒㄧㄚˋ"],["bān","ㄅㄢ"]],
+      "下雨": [["xià","ㄒㄧㄚˋ"],["yǔ","ㄩˇ"]],
+      "機車": [["jī","ㄐㄧ"],["chē","ㄔㄜ"]],
+      "騎機車": [["qí","ㄑㄧˊ"],["jī","ㄐㄧ"],["chē","ㄔㄜ"]],
+      "電費": [["diàn","ㄉㄧㄢˋ"],["fèi","ㄈㄟˋ"]],
+      "冷氣": [["lěng","ㄌㄥˇ"],["qì","ㄑㄧˋ"]],
+      "咖啡": [["kā","ㄎㄚ"],["fēi","ㄈㄟ"]],
+      "公園": [["gōng","ㄍㄨㄥ"],["yuán","ㄩㄢˊ"]],
+      "公斤": [["gōng","ㄍㄨㄥ"],["jīn","ㄐㄧㄣ"]],
+      "跑步": [["pǎo","ㄆㄠˇ"],["bù","ㄅㄨˋ"]],
+      "排隊": [["pái","ㄆㄞˊ"],["duì","ㄉㄨㄟˋ"]],
+      "週末": [["zhōu","ㄓㄡ"],["mò","ㄇㄛˋ"]],
+      "集點": [["jí","ㄐㄧˊ"],["diǎn","ㄉㄧㄢˇ"]],
+      "或是": [["huò","ㄏㄨㄛˋ"],["shì","ㄕˋ"]],
+      "店員": [["diàn","ㄉㄧㄢˋ"],["yuán","ㄩㄢˊ"]],
+      "飯店": [["fàn","ㄈㄢˋ"],["diàn","ㄉㄧㄢˋ"]],
+      "常常": [["cháng","ㄔㄤˊ"],["cháng","ㄔㄤˊ"]],
+      "門口": [["mén","ㄇㄣˊ"],["kǒu","ㄎㄡˇ"]],
+      "脫鞋": [["tuō","ㄊㄨㄛ"],["xié","ㄒㄧㄝˊ"]],
+      "怎麼": [["zěn","ㄗㄣˇ"],["me","ㄇㄜ˙"]],
+      "自然": [["zì","ㄗˋ"],["rán","ㄖㄢˊ"]],
+      "曉臻": [["Xiǎo","ㄒㄧㄠˇ"],["zhēn","ㄓㄣ"]],
+      "雲哲": [["Yún","ㄩㄣˊ"],["zhé","ㄓㄜˊ"]],
+      "微軟": [["Wēi","ㄨㄟ"],["ruǎn","ㄖㄨㄢˇ"]],
+      "瀏覽器": [["liú","ㄌㄧㄡˊ"],["lǎn","ㄌㄢˇ"],["qì","ㄑㄧˋ"]]
+    };
+
+    // 單字發音表（涵蓋全介面、題目、解析、錦囊所有可能出現的中文字）
+    const CHAR_DICT = {
+      "台":["tái","ㄊㄞˊ"], "臺":["tái","ㄊㄞˊ"], "灣":["wān","ㄨㄢ"], "人":["rén","ㄖㄣˊ"], "的":["de","ㄉㄜ˙"],
+      "習":["xí","ㄒㄧˊ"], "慣":["guàn","ㄍㄨㄢˋ"], "大":["dà","ㄉㄚˋ"], "探":["tàn","ㄊㄢˋ"], "索":["suǒ","ㄙㄨㄛˇ"],
+      "拼":["pīn","ㄆㄧㄣ"], "音":["yīn","ㄧㄣ"], "注":["zhù","ㄓㄨˋ"], "語":["yǔ","ㄩˇ"], "法":["fǎ","ㄈㄚˇ"],
+      "小":["xiǎo","ㄒㄧㄠˇ"], "錦":["jǐn","ㄐㄧㄣˇ"], "囊":["náng","ㄋㄤˊ"], "圖":["tú","ㄊㄨˊ"], "鑑":["jiàn","ㄐㄧㄢˋ"],
+      "女":["nǚ","ㄋㄩˇ"], "聲":["shēng","ㄕㄥ"], "曉":["xiǎo","ㄒㄧㄠˇ"], "臻":["zhēn","ㄓㄣ"], "男":["nán","ㄋㄢˊ"],
+      "雲":["yún","ㄩㄣˊ"], "哲":["zhé","ㄓㄜˊ"], "慢":["màn","ㄇㄢˋ"], "速":["sù","ㄙㄨˋ"], "正":["zhèng","ㄓㄥˋ"],
+      "常":["cháng","ㄔㄤˊ"], "較":["jiào","ㄐㄧㄠˋ"], "快":["kuài","ㄎㄨㄞˋ"], "自":["zì","ㄗˋ"], "動":["dòng","ㄉㄨㄥˋ"],
+      "朗":["lǎng","ㄌㄤˇ"], "讀":["dú","ㄉㄨˊ"], "開":["kāi","ㄎㄞ"], "關":["guān","ㄍㄨㄢ"], "溫":["wēn","ㄨㄣ"],
+      "馨":["xīn","ㄒㄧㄣ"], "提":["tí","ㄊㄧˊ"], "醒":["xǐng","ㄒㄧㄥˇ"], "建":["jiàn","ㄐㄧㄢˋ"], "議":["yì","ㄧˋ"],
+      "使":["shǐ","ㄕˇ"], "用":["yòng","ㄩㄥˋ"], "微":["wēi","ㄨㄟ"], "軟":["ruǎn","ㄖㄨㄢˇ"], "瀏":["liú","ㄌㄧㄡˊ"],
+      "覽":["lǎn","ㄌㄢˇ"], "器":["qì","ㄑㄧˋ"], "體":["tǐ","ㄊㄧˇ"], "驗":["yàn","ㄧㄢˋ"], "最":["zuì","ㄗㄨㄟˋ"],
+      "像":["xiàng","ㄒㄧㄤˋ"], "真":["zhēn","ㄓㄣ"], "然":["rán","ㄖㄢˊ"], "看":["kàn","ㄎㄢˋ"], "學":["xué","ㄒㄩㄝˊ"],
+      "中":["zhōng","ㄓㄨㄥ"], "文":["wén","ㄨㄣˊ"], "第":["dì","ㄉㄧˋ"], "二":["èr","ㄦˋ"], "十":["shí","ㄕˊ"],
+      "一":["yī","ㄧ"], "課":["kè","ㄎㄜˋ"], "來":["lái","ㄌㄞˊ"], "以":["yǐ","ㄧˇ"], "後":["hòu","ㄏㄡˋ"],
+      "你":["nǐ","ㄋㄧˇ"], "發":["fā","ㄈㄚ"], "現":["xiàn","ㄒㄧㄢˋ"], "了":["le","ㄌㄜ˙"], "哪":["nǎ","ㄋㄚˇ"],
+      "些":["xiē","ㄒㄧㄝ"], "有":["yǒu","ㄧㄡˇ"], "趣":["qù","ㄑㄩˋ"], "生":["shēng","ㄕㄥ"], "活":["huó","ㄏㄨㄛˊ"],
+      "呢":["ne","ㄋㄜ˙"], "起":["qǐ","ㄑㄧˇ"], "挑":["tiǎo","ㄊㄧㄠˇ"], "戰":["zhàn","ㄓㄢˋ"], "三":["sān","ㄙㄢ"],
+      "卡":["qiǎ","ㄑㄧㄚˇ"], "吧":["ba","ㄅㄚ˙"], "始":["shǐ","ㄕˇ"], "冒":["mào","ㄇㄠˋ"], "險":["xiǎn","ㄒㄧㄢˇ"],
+      "先":["xiān","ㄒㄧㄢ"], "重":["zhòng","ㄓㄨㄥˋ"], "點":["diǎn","ㄉㄧㄢˇ"], "日":["rì","ㄖˋ"], "時":["shí","ㄕˊ"],
+      "間":["jiān","ㄐㄧㄢ"], "軸":["zhóu","ㄓㄡˊ"], "練":["liàn","ㄌㄧㄢˋ"], "前":["qián","ㄑㄧㄢˊ"], "候":["hòu","ㄏㄡˋ"],
+      "本":["běn","ㄅㄣˇ"], "與":["yǔ","ㄩˇ"], "共":["gòng","ㄍㄨㄥˋ"], "五":["wǔ","ㄨˇ"], "題":["tí","ㄊㄧˊ"],
+      "進":["jìn","ㄐㄧㄣˋ"], "入":["rù","ㄖㄨˋ"], "變":["biàn","ㄅㄧㄢˋ"], "表":["biǎo","ㄅㄧㄠˇ"], "示":["shì","ㄕˋ"],
+      "狀":["zhuàng","ㄓㄨㄤˋ"], "態":["tài","ㄊㄞˋ"], "改":["gǎi","ㄍㄞˇ"], "比":["bǐ","ㄅㄧˇ"], "化":["huà","ㄏㄨㄚˋ"],
+      "加":["jiā","ㄐㄧㄚ"], "上":["shàng","ㄕㄤˋ"], "數":["shù","ㄕㄨˋ"], "量":["liàng","ㄌㄧㄤˋ"], "詞":["cí","ㄘˊ"],
+      "好":["hǎo","ㄏㄠˇ"], "多":["duō","ㄉㄨㄛ"], "幾":["jǐ","ㄐㄧˇ"], "得":["dé","ㄉㄜˊ"], "分":["fēn","ㄈㄣ"],
+      "請":["qǐng","ㄑㄧㄥˇ"], "選":["xuǎn","ㄒㄩㄢˇ"], "出":["chū","ㄔㄨ"], "確":["què","ㄑㄩㄝˋ"], "填":["tián","ㄊㄧㄢˊ"],
+      "空":["kòng","ㄎㄨㄥˋ"], "格":["gé","ㄍㄜˊ"], "再":["zài","ㄗㄞˋ"], "聽":["tīng","ㄊㄧㄥ"], "次":["cì","ㄘˋ"],
+      "完":["wán","ㄨㄢˊ"], "整":["zhěng","ㄓㄥˇ"], "句":["jù","ㄐㄩˋ"], "子":["zi","ㄗ˙"], "解":["jiě","ㄐㄧㄝˇ"],
+      "析":["xī","ㄒㄧ"], "鎖":["suǒ","ㄙㄨㄛˇ"], "徽":["huī","ㄏㄨㄟ"], "章":["zhāng","ㄓㄤ"], "總":["zǒng","ㄗㄨㄥˇ"],
+      "已":["yǐ","ㄧˇ"], "收":["shōu","ㄕㄡ"], "集":["jí","ㄐㄧˊ"], "錯":["cuò","ㄘㄨㄛˋ"], "複":["fù","ㄈㄨˋ"],
+      "新":["xīn","ㄒㄧㄣ"], "回":["huí","ㄏㄨㄟˊ"], "到":["dào","ㄉㄠˋ"], "首":["shǒu","ㄕㄡˇ"], "頁":["yè","ㄧㄝˋ"],
+      "答":["dá","ㄉㄚˊ"], "對":["duì","ㄉㄨㄟˋ"], "即":["jí","ㄐㄧˊ"], "可":["kě","ㄎㄜˇ"], "愛":["ài","ㄞˋ"],
+      "特":["tè","ㄊㄜˋ"], "色":["sè","ㄙㄜˋ"], "家":["jiā","ㄐㄧㄚ"], "裡":["lǐ","ㄌㄧˇ"], "都":["dōu","ㄉㄡ"],
+      "會":["huì","ㄏㄨㄟˋ"], "在":["zài","ㄗㄞˋ"], "門":["mén","ㄇㄣˊ"], "口":["kǒu","ㄎㄡˇ"], "脫":["tuō","ㄊㄨㄛ"],
+      "鞋":["xié","ㄒㄧㄝˊ"], "晚":["wǎn","ㄨㄢˇ"], "垃":["lè","ㄌㄜˋ"], "圾":["sè","ㄙㄜˋ"], "車":["chē","ㄔㄜ"],
+      "樂":["yuè","ㄩㄝˋ"], "著":["zhe","ㄓㄜ˙"], "袋":["dài","ㄉㄞˋ"], "去":["qù","ㄑㄩˋ"], "倒":["dào","ㄉㄠˋ"],
+      "便":["biàn","ㄅㄧㄢˋ"], "利":["lì","ㄌㄧˋ"], "商":["shāng","ㄕㄤ"], "店":["diàn","ㄉㄧㄢˋ"], "結":["jié","ㄐㄧㄝˊ"],
+      "帳":["zhàng","ㄓㄤˋ"], "員":["yuán","ㄩㄢˊ"], "問":["wèn","ㄨㄣˋ"], "要":["yào","ㄧㄠˋ"], "不":["bù","ㄅㄨˋ"],
+      "或":["huò","ㄏㄨㄛˋ"], "是":["shì","ㄕˋ"], "存":["cún","ㄘㄨㄣˊ"], "票":["piào","ㄆㄧㄠˋ"], "下":["xià","ㄒㄧㄚˋ"],
+      "班":["bān","ㄅㄢ"], "很":["hěn","ㄏㄣˇ"], "喜":["xǐ","ㄒㄧˇ"], "歡":["huān","ㄏㄨㄢ"], "夜":["yè","ㄧㄝˋ"],
+      "市":["shì","ㄕˋ"], "買":["mǎi","ㄇㄞˇ"], "宵":["xiāo","ㄒㄧㄠ"], "吃":["chī","ㄔ"], "他":["tā","ㄊㄚ"],
+      "敢":["gǎn","ㄍㄢˇ"], "臭":["chòu","ㄔㄡˋ"], "豆":["dòu","ㄉㄡˋ"], "腐":["fǔ","ㄈㄨˇ"], "住":["zhù","ㄓㄨˋ"],
+      "半":["bàn","ㄅㄢˋ"], "年":["nián","ㄋㄧㄢˊ"], "帶":["dài","ㄉㄞˋ"], "雨":["yǔ","ㄩˇ"], "傘":["sǎn","ㄙㄢˇ"],
+      "天":["tiān","ㄊㄧㄢ"], "折":["zhé","ㄓㄜˊ"], "疊":["dié","ㄉㄧㄝˊ"], "她":["tā","ㄊㄚ"], "只":["zhǐ","ㄓˇ"],
+      "喝":["hē","ㄏㄜ"], "咖":["kā","ㄎㄚ"], "啡":["fēi","ㄈㄟ"], "每":["měi","ㄇㄟˇ"], "珍":["zhēn","ㄓㄣ"],
+      "珠":["zhū","ㄓㄨ"], "奶":["nǎi","ㄋㄞˇ"], "茶":["chá","ㄔㄚˊ"], "騎":["qí","ㄑㄧˊ"], "機":["jī","ㄐㄧ"],
+      "早":["zǎo","ㄗㄠˇ"], "餐":["cān","ㄘㄢ"], "從":["cóng","ㄘㄨㄥˊ"], "睡":["shuì","ㄕㄨㄟˋ"], "覺":["jiào","ㄐㄧㄠˋ"],
+      "逛":["guàng","ㄍㄨㄤˋ"], "知":["zhī","ㄓ"], "道":["dào","ㄉㄠˋ"], "怎":["zěn","ㄗㄣˇ"], "麼":["me","ㄇㄜ˙"],
+      "統":["tǒng","ㄊㄨㄥˇ"], "兩":["liǎng","ㄌㄧㄤˇ"], "個":["gè","ㄍㄜˋ"], "月":["yuè","ㄩㄝˋ"], "這":["zhè","ㄓㄜˋ"],
+      "名":["míng","ㄇㄧㄥˊ"], "鹽":["yán","ㄧㄢˊ"], "酥":["sū","ㄙㄨ"], "雞":["jī","ㄐㄧ"], "今":["jīn","ㄐㄧㄣ"],
+      "貴":["guì","ㄍㄨㄟˋ"], "塊":["kuài","ㄎㄨㄞˋ"], "錢":["qián","ㄑㄧㄢˊ"], "手":["shǒu","ㄕㄡˇ"], "搖":["yáo","ㄧㄠˊ"],
+      "飲":["yǐn","ㄧㄣˇ"], "胖":["pàng","ㄆㄤˋ"], "公":["gōng","ㄍㄨㄥ"], "斤":["jīn","ㄐㄧㄣ"], "週":["zhōu","ㄓㄡ"],
+      "末":["mò","ㄇㄛˋ"], "排":["pái","ㄆㄞˊ"], "骨":["gǔ","ㄍㄨˇ"], "飯":["fàn","ㄈㄢˋ"], "隊":["duì","ㄉㄨㄟˋ"],
+      "園":["yuán","ㄩㄢˊ"], "跑":["pǎo","ㄆㄠˇ"], "步":["bù","ㄅㄨˋ"], "少":["shǎo","ㄕㄠˇ"], "兒":["ér","ㄦˊ"],
+      "夏":["xià","ㄒㄧㄚˋ"], "吹":["chuī","ㄔㄨㄟ"], "冷":["lěng","ㄌㄥˇ"], "氣":["qì","ㄑㄧˋ"], "電":["diàn","ㄉㄧㄢˋ"],
+      "費":["fèi","ㄈㄟˋ"], "百":["bǎi","ㄅㄞˇ"], "太":["tài","ㄊㄞˋ"], "棒":["bàng","ㄅㄤˋ"], "惜":["xī","ㄒㄧ"],
+      "沒":["méi","ㄇㄟˊ"], "係":["xì","ㄒㄧˋ"], "因":["yīn","ㄧㄣ"], "為":["wèi","ㄨㄟˋ"], "所":["suǒ","ㄙㄨㄛˇ"],
+      "作":["zuò","ㄗㄨㄛˋ"], "做":["zuò","ㄗㄨㄛˋ"], "發":["fā","ㄈㄚ"], "生":["shēng","ㄕㄥ"], "同":["tóng","ㄊㄨㄥˊ"],
+      "某":["mǒu","ㄇㄡˇ"], "段":["duàn","ㄉㄨㄢˋ"], "指":["zhǐ","ㄓˇ"], "過":["guò","ㄍㄨㄛˋ"], "原":["yuán","ㄩㄢˊ"],
+      "情":["qíng","ㄑㄧㄥˊ"], "況":["kuàng","ㄎㄨㄤˋ"], "轉":["zhuǎn","ㄓㄨㄢˇ"], "句":["jù","ㄐㄩˋ"], "尾":["wěi","ㄨㄟˇ"],
+      "放":["fàng","ㄈㄤˋ"], "形":["xíng","ㄒㄧㄥˊ"], "容":["róng","ㄖㄨㄥˊ"], "後":["hòu","ㄏㄡˋ"], "面":["miàn","ㄇㄧㄢˋ"],
+      "程":["chéng","ㄔㄥˊ"], "度":["dù","ㄉㄨˋ"], "差":["chā","ㄔㄚ"], "異":["yì","ㄧˋ"], "藍":["lán","ㄌㄢˊ"],
+      "白":["bái","ㄅㄞˊ"], "拖":["tuō","ㄊㄨㄛ"], "達":["dá","ㄉㄚˊ"], "通":["tōng","ㄊㄨㄥ"], "高":["gāo","ㄍㄠ"],
+      "級":["jí","ㄐㄧˊ"], "專":["zhuān","ㄓㄨㄢ"], "迷":["mí","ㄇㄧˊ"], "新":["xīn","ㄒㄧㄣ"], "旅":["lǚ","ㄌㄩˇ"],
+      "客":["kè","ㄎㄜˋ"], "超":["chāo","ㄔㄠ"], "厲":["lì","ㄌㄧˋ"], "害":["hài","ㄏㄞˋ"], "完":["wán","ㄨㄢˊ"],
+      "全":["quán","ㄑㄩㄢˊ"], "掌":["zhǎng","ㄓㄤˇ"], "握":["wò","ㄨㄛˋ"], "精":["jīng","ㄐㄧㄥ"], "髓":["suǐ","ㄙㄨㄟˇ"],
+      "喔":["ō","ㄛ"], "繼":["jì","ㄐㄧˋ"], "續":["xù","ㄒㄩˋ"], "努":["nǔ","ㄋㄨˇ"], "力":["lì","ㄌㄧˋ"],
+      "熟":["shú","ㄕㄨˊ"], "悉":["xī","ㄒㄧ"], "未":["wèi","ㄨㄟˋ"], "例":["lì","ㄌㄧˋ"], "公":["gōng","ㄍㄨㄥ"],
+      "式":["shì","ㄕˋ"], "事":["shì","ㄕˋ"], "件":["jiàn","ㄐㄧㄢˋ"], "順":["shùn","shùn"], "序":["xù","ㄒㄩˋ"],
+      "順":["shùn","ㄕㄨㄣˋ"], "看":["kàn","ㄎㄢˋ"], "結":["jié","ㄐㄧㄝˊ"], "算":["suàn","ㄙㄨㄢˋ"], "成":["chéng","ㄔㄥˊ"],
+      "績":["jī","ㄐㄧ"], "還":["hái","ㄏㄞˊ"], "剩":["shèng","ㄕㄥˋ"], "嗎":["ma","ㄇㄚ˙"], "嗎":["ma","ㄇㄚ˙"],
+      "吧":["ba","ㄅㄚ˙"], "呢":["ne","ㄋㄜ˙"], "啊":["a","ㄚ˙"], "喔":["o","ㄛ˙"], "喔":["ō","ㄛ"],
+      "比":["bǐ","ㄅㄧˇ"], "較":["jiào","ㄐㄧㄠˋ"], "多":["duō","ㄉㄨㄛ"], "少":["shǎo","ㄕㄠˇ"], "貴":["guì","ㄍㄨㄟˋ"],
+      "便":["pián","ㄆㄧㄢˊ"], "宜":["yí","ㄧˊ"], "瘦":["shòu","ㄕㄡˋ"], "高":["gāo","ㄍㄠ"], "矮":["ǎi","ㄞˇ"],
+      "長":["cháng","ㄔㄤˊ"], "短":["duǎn","ㄉㄨㄢˇ"], "新":["xīn","ㄒㄧㄣ"], "舊":["jiù","ㄐㄧㄡˋ"], "熱":["rè","ㄖㄜˋ"],
+      "鬧":["nào","ㄋㄠˋ"], "安":["ān","ㄢ"], "靜":["jìng","ㄐㄧㄥˋ"], "乾":["gān","ㄍㄢ"], "淨":["jìng","ㄐㄧㄥˋ"],
+      "髒":["zāng","ㄗㄤ"], "甜":["tián","ㄊㄧㄢˊ"], "辣":["là","ㄌㄚˋ"], "香":["xiāng","ㄒㄧㄤ"], "苦":["kǔ","ㄎㄨˇ"],
+      "近":["jìn","ㄐㄧㄣˋ"], "遠":["yuǎn","ㄩㄢˇ"], "剛":["gāng","ㄍㄤ"], "才":["cái","ㄘㄞˊ"], "就":["jiù","ㄐㄧㄡˋ"],
+      "又":["yòu","ㄧㄡˋ"], "邊":["biān","ㄅㄧㄢ"], "想":["xiǎng","ㄒㄧㄤˇ"], "去":["qù","ㄑㄩˋ"], "買":["mǎi","ㄇㄞˇ"],
+      "賣":["mài","ㄇㄞˋ"], "說":["shuō","ㄕㄨㄛ"], "話":["huà","ㄏㄨㄚˋ"], "寫":["xiě","ㄒㄧㄝˇ"], "字":["zì","ㄗˋ"],
+      "書":["shū","ㄕㄨ"], "報":["bào","ㄅㄠˋ"], "紙":["zhǐ","ㄓˇ"], "手":["shǒu","ㄕㄡˇ"], "機":["jī","ㄐㄧ"],
+      "錢":["qián","ㄑㄧㄢˊ"], "包":["bāo","ㄅㄠ"], "衣":["yī","ㄧ"], "服":["fú","ㄈㄨˊ"], "洗":["xǐ","ㄒㄧˇ"],
+      "澡":["zǎo","ㄗㄠˇ"], "休":["xiū","ㄒㄧㄡ"], "息":["xí","ㄒㄧˊ"], "病":["bìng","ㄅㄧㄥˋ"], "應":["yīng","ㄧㄥ"],
+      "該":["gāi","ㄍㄞ"], "注":["zhù","ㄓㄨˋ"], "意":["yì","ㄧˋ"], "紅":["hóng","ㄏㄨㄥˊ"], "綠":["lǜ","ㄌㄩˋ"],
+      "燈":["dēng","ㄉㄥ"], "影":["yǐng","ㄧㄥˇ"], "院":["yuàn","ㄩㄢˋ"], "坐":["zuò","ㄗㄨㄛˋ"], "站":["zhàn","ㄓㄢˋ"],
+      "走":["zǒu","ㄗㄡˇ"], "路":["lù","ㄌㄨˋ"], "條":["tiáo","ㄊㄧㄠˊ"], "件":["jiàn","ㄐㄧㄢˋ"], "雙":["shuāng","ㄕㄨㄤ"],
+      "杯":["bēi","ㄅㄟ"], "碗":["wǎn","ㄨㄢˇ"], "盤":["pán","ㄆㄢˊ"], "瓶":["píng","ㄆㄧㄥˊ"], "支":["zhī","ㄓ"],
+      "張":["zhāng","ㄓㄤ"], "輛":["liàng","ㄌㄧㄤˋ"], "間":["jiān","ㄐㄧㄢ"], "歲":["suì","ㄙㄨㄟˋ"], "元":["yuán","ㄩㄢˊ"],
+      "毛":["máo","ㄇㄠˊ"], "分":["fēn","ㄈㄣ"], "秒":["miǎo","ㄇㄧㄠˇ"], "鐘":["zhōng","ㄓㄨㄥ"], "頭":["tóu","ㄊㄡˊ"]
+    };
+
+    /**
+     * 核心標註函式：將任意中文句子轉為「漢字 + 漢語拼音 + 台灣注音」HTML
+     * 優先匹配 PHRASE_DICT 解決多音字問題，再逐字匹配 CHAR_DICT
+     */
+    function renderAnnotatedHTML(text) {
+      let html = '<span class="annotated-wrap">';
+      let i = 0;
+      const len = text.length;
+
+      while (i < len) {
+        // 檢查是否為空白或非中文字（標點、英文、數字）
+        const ch = text[i];
+        if (!/[\u4e00-\u9fff]/.test(ch)) {
+          html += `<span class="ruby-punct">${ch === ' ' ? '&nbsp;' : ch}</span>`;
+          i++;
+          continue;
+        }
+
+        // 嘗試最長詞組匹配（最多 4 字）
+        let matched = false;
+        for (let size = 4; size >= 2; size--) {
+          if (i + size <= len) {
+            const sub = text.slice(i, i + size);
+            if (PHRASE_DICT[sub]) {
+              const readings = PHRASE_DICT[sub];
+              for (let k = 0; k < size; k++) {
+                const c = sub[k];
+                const [py, zy] = readings[k];
+                html += `<span class="ruby-char"><span class="py">${py}</span><span class="hz">${c}</span><span class="zy">${zy}</span></span>`;
+              }
+              i += size;
+              matched = true;
+              break;
+            }
+          }
+        }
+
+        if (!matched) {
+          const entry = CHAR_DICT[ch] || ["", ""];
+          html += `<span class="ruby-char"><span class="py">${entry[0]}</span><span class="hz">${ch}</span><span class="zy">${entry[1]}</span></span>`;
+          i++;
+        }
+      }
+
+      html += '</span>';
+      return html;
+    }
+
+    // 自動渲染頁面上所有帶有 data-annotate 屬性的靜態元素
+    function hydrateStaticAnnotations() {
+      document.querySelectorAll('[data-annotate]').forEach(el => {
+        const text = el.getAttribute('data-annotate');
+        el.innerHTML = renderAnnotatedHTML(text);
+      });
+    }
+
+    /*************************************************************************
+     * 二、擬真台灣中文語音系統（Microsoft 曉臻 & 雲哲 + 自動備援）
+     *************************************************************************/
+    const ttsState = {
+      gender: 'female', // 'female' (曉臻) | 'male' (雲哲)
+      rate: 0.95,
+      autoSpeak: true,
+      voices: [],
+      selectedVoice: null
+    };
+
+    function loadVoices() {
+      if (!('speechSynthesis' in window)) return;
+      ttsState.voices = window.speechSynthesis.getVoices();
+      pickBestVoice();
+    }
+
+    function pickBestVoice() {
+      const voices = ttsState.voices;
+      if (!voices || voices.length === 0) return;
+
+      let chosen = null;
+      if (ttsState.gender === 'female') {
+        // 優先找 Microsoft HsiaoChen / 曉臻
+        chosen = voices.find(v => /HsiaoChen|曉臻/i.test(v.name));
+      } else {
+        // 優先找 Microsoft YunJhe / 雲哲
+        chosen = voices.find(v => /YunJhe|雲哲/i.test(v.name));
+      }
+
+      const isNaturalTarget = !!chosen;
+
+      // 若找不到，備援至其他 zh-TW 語音
+      if (!chosen) {
+        const twVoices = voices.filter(v => /zh[-_]TW/i.test(v.lang));
+        if (twVoices.length > 0) {
+          chosen = twVoices[0];
+        } else {
+          chosen = voices.find(v => /zh/i.test(v.lang)) || voices[0];
+        }
+      }
+
+      ttsState.selectedVoice = chosen;
+
+      // 更新介面顯示目前實際語音名稱
+      const labelEl = document.getElementById('currentVoiceLabel');
+      const tipBar = document.getElementById('edgeTipBar');
+      if (chosen) {
+        labelEl.textContent = chosen.name;
+        if (isNaturalTarget) {
+          tipBar.classList.add('hidden');
+        } else {
+          tipBar.classList.remove('hidden');
+        }
+      } else {
+        labelEl.textContent = '預設語音';
+        tipBar.classList.remove('hidden');
+      }
+    }
+
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.onvoiceschanged = loadVoices;
+      loadVoices();
+    }
+
+    function setVoiceGender(gender) {
+      ttsState.gender = gender;
+      pickBestVoice();
+
+      const fBtn = document.getElementById('voiceFemaleBtn');
+      const mBtn = document.getElementById('voiceMaleBtn');
+      if (gender === 'female') {
+        fBtn.className = 'btn-3d px-2.5 py-1 rounded-lg font-bold border-2 border-[#D94E41] bg-[#D94E41] text-white flex items-center gap-1';
+        mBtn.className = 'btn-3d px-2.5 py-1 rounded-lg font-bold border-2 border-[#D4C3B0] bg-white text-[#5C4636] flex items-center gap-1';
+        speakText('你好，我是曉臻，歡迎一起探索台灣人的習慣！');
+      } else {
+        mBtn.className = 'btn-3d px-2.5 py-1 rounded-lg font-bold border-2 border-[#2E7D6F] bg-[#2E7D6F] text-white flex items-center gap-1';
+        fBtn.className = 'btn-3d px-2.5 py-1 rounded-lg font-bold border-2 border-[#D4C3B0] bg-white text-[#5C4636] flex items-center gap-1';
+        speakText('你好，我是雲哲，我們一起來挑戰語法遊戲吧！');
+      }
+    }
+
+    function setSpeechRate(rate) {
+      ttsState.rate = rate;
+      ['rateSlow', 'rateNormal', 'rateFast'].forEach(id => {
+        const btn = document.getElementById(id);
+        btn.className = 'px-2 py-0.5 rounded-md font-bold text-[#5C4636] transition';
+      });
+      const activeId = rate === 0.75 ? 'rateSlow' : rate === 0.95 ? 'rateNormal' : 'rateFast';
+      document.getElementById(activeId).className = 'px-2 py-0.5 rounded-md font-bold bg-white text-[#B45309] shadow-sm transition';
+    }
+
+    function toggleAutoSpeak() {
+      ttsState.autoSpeak = !ttsState.autoSpeak;
+      const btn = document.getElementById('autoSpeakBtn');
+      const span = btn.querySelector('span[data-annotate]');
+      if (ttsState.autoSpeak) {
+        btn.className = 'btn-3d px-2.5 py-1 rounded-lg font-bold border-2 border-[#2E7D6F] bg-[#E6F4F1] text-[#2E7D6F] flex items-center gap-1';
+        span.innerHTML = renderAnnotatedHTML('自動朗讀：開');
+      } else {
+        btn.className = 'btn-3d px-2.5 py-1 rounded-lg font-bold border-2 border-[#D4C3B0] bg-white text-[#7A624E] flex items-center gap-1';
+        span.innerHTML = renderAnnotatedHTML('自動朗讀：關');
+      }
+    }
+
+    /**
+     * 朗讀純中文文字（自動過濾空格與特殊符號，只念漢字與自然停頓）
+     */
+    function speakText(rawText) {
+      if (!('speechSynthesis' in window) || !rawText) return;
+      window.speechSynthesis.cancel();
+      const cleanText = rawText.replace(/（\s*）|\(\s*\)|___+/g, '，');
+      const utter = new SpeechSynthesisUtterance(cleanText);
+      if (ttsState.selectedVoice) {
+        utter.voice = ttsState.selectedVoice;
+      }
+      utter.lang = 'zh-TW';
+      utter.rate = ttsState.rate;
+      utter.pitch = 1.0;
+      window.speechSynthesis.speak(utter);
+    }
+
+    // 輕快音效合成（Web Audio API，無外部檔案）
+    function playSound(type) {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+
+        if (type === 'correct') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(523.25, now); // C5
+          osc.frequency.setValueAtTime(659.25, now + 0.09); // E5
+          osc.frequency.setValueAtTime(783.99, now + 0.18); // G5
+          gain.gain.setValueAtTime(0.18, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
+          osc.start(now);
+          osc.stop(now + 0.4);
+        } else {
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(220, now);
+          osc.frequency.setValueAtTime(180, now + 0.12);
+          gain.gain.setValueAtTime(0.12, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+          osc.start(now);
+          osc.stop(now + 0.3);
+        }
+      } catch (e) {}
+    }
+
+    /*************************************************************************
+     * 三、15 題全新原創「台灣人的習慣」題庫（三大關卡，對應 Unit 21 語法）
+     *************************************************************************/
+    const QUESTIONS = [
+      // 第一關：台灣日常時間軸（以前、以後、的時候、本來……後來……）
+      {
+        id: 1, stage: 1, stageName: "台灣日常時間軸", emoji: "👟",
+        tag: "以前／以後／的時候",
+        parts: ["進台灣人家裡", "，大家都會先在門口脫鞋。"],
+        answer: "以前",
+        options: ["以前", "以後", "的時候", "本來"],
+        fullSentence: "進台灣人家裡以前，大家都會先在門口脫鞋。",
+        explanation: "「以前」表示在某個動作發生之前。進屋之前要先脫鞋，所以用「以前」。"
+      },
+      {
+        id: 2, stage: 1, stageName: "台灣日常時間軸", emoji: "🚛",
+        tag: "以前／以後／的時候",
+        parts: ["晚上聽到垃圾車音樂", "，台灣人會提著垃圾袋出去倒垃圾。"],
+        answer: "的時候",
+        options: ["的時候", "以前", "以後", "後來"],
+        fullSentence: "晚上聽到垃圾車音樂的時候，台灣人會提著垃圾袋出去倒垃圾。",
+        explanation: "「的時候」表示在某個時間點或事件發生的當下。聽到音樂的當下就出去倒垃圾。"
+      },
+      {
+        id: 3, stage: 1, stageName: "台灣日常時間軸", emoji: "🏪",
+        tag: "以前／以後／的時候",
+        parts: ["在便利商店結帳", "，店員常常會問要不要集點或是存發票。"],
+        answer: "的時候",
+        options: ["的時候", "以後", "以前", "從前"],
+        fullSentence: "在便利商店結帳的時候，店員常常會問要不要集點或是存發票。",
+        explanation: "結帳與店員詢問是同時發生的動作，因此使用「的時候」。"
+      },
+      {
+        id: 4, stage: 1, stageName: "台灣日常時間軸", emoji: "🏮",
+        tag: "以前／以後／的時候",
+        parts: ["下班", "，很多台灣人喜歡去夜市買宵夜回家吃。"],
+        answer: "以後",
+        options: ["以後", "以前", "本來", "的時候"],
+        fullSentence: "下班以後，很多台灣人喜歡去夜市買宵夜回家吃。",
+        explanation: "「以後」表示在某個動作完成之後。先下班，之後再去夜市買宵夜。"
+      },
+      {
+        id: 5, stage: 1, stageName: "台灣日常時間軸", emoji: "🍲",
+        tag: "本來……後來……",
+        parts: ["他", "不敢吃臭豆腐，後來在台灣住了半年，現在很愛吃。"],
+        answer: "本來",
+        options: ["本來", "以後", "的時候", "以前"],
+        fullSentence: "他本來不敢吃臭豆腐，後來在台灣住了半年，現在很愛吃。",
+        explanation: "「本來……後來……」用來強調原本的情況與後來發生的轉變。"
+      },
+
+      // 第二關：來台灣變了！（狀態改變的「了」）
+      {
+        id: 6, stage: 2, stageName: "來台灣變了！", emoji: "☂️",
+        tag: "狀態改變的「了」",
+        parts: ["以前他出門不帶雨傘，來台灣以後，他天天帶折疊傘", "。"],
+        answer: "了",
+        options: ["了", "的時候", "以後", "以前"],
+        fullSentence: "以前他出門不帶雨傘，來台灣以後，他天天帶折疊傘了。",
+        explanation: "句尾加上「了」，表示從「不帶傘」變成「天天帶傘」的新狀態。"
+      },
+      {
+        id: 7, stage: 2, stageName: "來台灣變了！", emoji: "🧋",
+        tag: "狀態改變的「了」",
+        parts: ["以前她只喝咖啡，現在來台灣以後，她每天都喝珍珠奶茶", "。"],
+        answer: "了",
+        options: ["了", "以前", "本來", "的時候"],
+        fullSentence: "以前她只喝咖啡，現在來台灣以後，她每天都喝珍珠奶茶了。",
+        explanation: "「了」放在句尾，表達生活習慣已經產生變化，現在每天都喝珍奶。"
+      },
+      {
+        id: 8, stage: 2, stageName: "來台灣變了！", emoji: "🛵",
+        tag: "狀態改變的「了」",
+        parts: ["以前他不會騎機車，現在他會騎機車去買早餐", "。"],
+        answer: "了",
+        options: ["了", "後來", "以後", "從前"],
+        fullSentence: "以前他不會騎機車，現在他會騎機車去買早餐了。",
+        explanation: "從「不會」變成「會」，在句尾加「了」來強調能力的改變。"
+      },
+      {
+        id: 9, stage: 2, stageName: "來台灣變了！", emoji: "🌙",
+        tag: "狀態改變的「了」",
+        parts: ["從前她晚上十點就睡覺，來台灣以後常常逛夜市，現在不早睡", "。"],
+        answer: "了",
+        options: ["了", "以前", "的時候", "後來"],
+        fullSentence: "從前她晚上十點就睡覺，來台灣以後常常逛夜市，現在不早睡了。",
+        explanation: "「不 + 動詞 + 了」表示以前會做，但現在已經改變、不再這樣做了。"
+      },
+      {
+        id: 10, stage: 2, stageName: "來台灣變了！", emoji: "🧾",
+        tag: "狀態改變的「了」",
+        parts: ["以前他不知道怎麼對統一發票，現在他每兩個月都會對發票", "。"],
+        answer: "了",
+        options: ["了", "本來", "以前", "以後"],
+        fullSentence: "以前他不知道怎麼對統一發票，現在他每兩個月都會對發票了。",
+        explanation: "句尾的「了」表示從不知道變成現在每兩個月都會對發票的新習慣。"
+      },
+
+      // 第三關：生活變化比一比（V/Adj + 了 + 數量詞／好多／好幾……）
+      {
+        id: 11, stage: 3, stageName: "生活變化比一比", emoji: "🍗",
+        tag: "形容詞 + 了 + 數量詞",
+        parts: ["夜市這家有名的鹽酥雞，今年", "。"],
+        answer: "貴了十塊錢",
+        options: ["貴了十塊錢", "十塊錢貴了", "貴十塊錢了", "了貴十塊錢"],
+        fullSentence: "夜市這家有名的鹽酥雞，今年貴了十塊錢。",
+        explanation: "表示程度或數量變化時，公式為「形容詞 + 了 + 數量詞」，所以是「貴了十塊錢」。"
+      },
+      {
+        id: 12, stage: 3, stageName: "生活變化比一比", emoji: "⚖️",
+        tag: "形容詞 + 了 + 好幾 + 量詞",
+        parts: ["他來台灣天天吃宵夜、喝手搖飲，半年", "。"],
+        answer: "胖了好幾公斤",
+        options: ["胖了好幾公斤", "好幾公斤胖了", "胖好幾公斤了", "了胖好幾公斤"],
+        fullSentence: "他來台灣天天吃宵夜、喝手搖飲，半年胖了好幾公斤。",
+        explanation: "「好幾 + 量詞」表示很多。體重增加的正確說法是「胖了好幾公斤」。"
+      },
+      {
+        id: 13, stage: 3, stageName: "生活變化比一比", emoji: "🍱",
+        tag: "形容詞 + 了 + 好多",
+        parts: ["週末去這家排骨飯店吃飯，排隊的人", "。"],
+        answer: "多了好多",
+        options: ["多了好多", "好多多了", "多好多了", "了多好多"],
+        fullSentence: "週末去這家排骨飯店吃飯，排隊的人多了好多。",
+        explanation: "「好多」等於「很多」，放在「形容詞 + 了」後面，表示人數增加很多。"
+      },
+      {
+        id: 14, stage: 3, stageName: "生活變化比一比", emoji: "🌧️",
+        tag: "形容詞 + 了 + 一點兒",
+        parts: ["今天下大雨，在公園裡跑步的人", "。"],
+        answer: "少了一點兒",
+        options: ["少了一點兒", "一點兒少了", "少一點兒了", "了少一點兒"],
+        fullSentence: "今天下大雨，在公園裡跑步的人少了一點兒。",
+        explanation: "表示輕微的數量變化，使用「形容詞 + 了 + 一點兒」。"
+      },
+      {
+        id: 15, stage: 3, stageName: "生活變化比一比", emoji: "❄️",
+        tag: "形容詞 + 了 + 好幾 + 數量",
+        parts: ["夏天每天吹冷氣，這個月的電費", "。"],
+        answer: "多了好幾百塊",
+        options: ["多了好幾百塊", "好幾百塊多了", "多好幾百塊了", "了多好幾百塊"],
+        fullSentence: "夏天每天吹冷氣，這個月的電費多了好幾百塊。",
+        explanation: "「多了好幾百塊」符合「形容詞 + 了 + 好幾 + 數量詞」的語法結構。"
+      }
+    ];
+
+    /*************************************************************************
+     * 四、台灣習慣圖鑑（6 個特色徽章）
+     *************************************************************************/
+    const BADGES = [
+      { id: 'slipper', emoji: '🩴', name: '藍白拖', unlockAt: 2, desc: '答對兩題解鎖' },
+      { id: 'garbage', emoji: '🚛', name: '垃圾車', unlockAt: 4, desc: '答對四題解鎖' },
+      { id: 'boba', emoji: '🧋', name: '珍珠奶茶', unlockAt: 6, desc: '答對六題解鎖' },
+      { id: 'invoice', emoji: '🧾', name: '統一發票', unlockAt: 9, desc: '答對九題解鎖' },
+      { id: 'tofu', emoji: '🍲', name: '夜市臭豆腐', unlockAt: 12, desc: '答對十二題解鎖' },
+      { id: 'store', emoji: '🏪', name: '便利商店', unlockAt: 15, desc: '答對十五題解鎖' }
+    ];
+
+    /*************************************************************************
+     * 五、遊戲狀態管理
+     *************************************************************************/
+    const gameState = {
+      queue: [],
+      currentIndex: 0,
+      score: 0,
+      totalCorrectEver: 0,
+      unlockedBadges: new Set(),
+      wrongQuestions: [],
+      answered: false
+    };
+
+    function togglePinyin() {
+      document.body.classList.toggle('hide-pinyin');
+      const btn = document.getElementById('togglePinyinBtn');
+      const isHidden = document.body.classList.contains('hide-pinyin');
+      btn.classList.toggle('opacity-50', isHidden);
+    }
+
+    function toggleZhuyin() {
+      document.body.classList.toggle('hide-zhuyin');
+      const btn = document.getElementById('toggleZhuyinBtn');
+      const isHidden = document.body.classList.contains('hide-zhuyin');
+      btn.classList.toggle('opacity-50', isHidden);
+    }
+
+    function goHome() {
+      window.speechSynthesis && window.speechSynthesis.cancel();
+      document.getElementById('homeScreen').classList.remove('hidden');
+      document.getElementById('quizScreen').classList.add('hidden');
+      document.getElementById('resultScreen').classList.add('hidden');
+    }
+
+    function startGame(startIdx = 0) {
+      gameState.queue = [...QUESTIONS];
+      gameState.currentIndex = startIdx;
+      gameState.score = 0;
+      gameState.wrongQuestions = [];
+      showQuizScreen();
+      renderQuestion();
+    }
+
+    function startStage(stageNum) {
+      gameState.queue = QUESTIONS.filter(q => q.stage === stageNum);
+      gameState.currentIndex = 0;
+      gameState.score = 0;
+      gameState.wrongQuestions = [];
+      showQuizScreen();
+      renderQuestion();
+    }
+
+    function startWrongReview() {
+      if (gameState.wrongQuestions.length === 0) return;
+      gameState.queue = [...gameState.wrongQuestions];
+      gameState.currentIndex = 0;
+      gameState.score = 0;
+      gameState.wrongQuestions = [];
+      showQuizScreen();
+      renderQuestion();
+    }
+
+    function showQuizScreen() {
+      document.getElementById('homeScreen').classList.add('hidden');
+      document.getElementById('resultScreen').classList.add('hidden');
+      document.getElementById('quizScreen').classList.remove('hidden');
+    }
+
+    function renderQuestion() {
+      const q = gameState.queue[gameState.currentIndex];
+      gameState.answered = false;
+
+      // 更新進度與關卡資訊
+      const stageLabels = { 1: '第一關', 2: '第二關', 3: '第三關' };
+      document.getElementById('stageBadge').innerHTML = renderAnnotatedHTML(stageLabels[q.stage]);
+      document.getElementById('stageTitleEl').innerHTML = renderAnnotatedHTML(q.stageName);
+      document.getElementById('scoreDisplay').textContent = gameState.score;
+      document.getElementById('progressText').textContent = `${gameState.currentIndex + 1} / ${gameState.queue.length}`;
+      const pct = ((gameState.currentIndex + 1) / gameState.queue.length) * 100;
+      document.getElementById('progressBar').style.width = `${pct}%`;
+
+      // 情境圖示與語法標籤
+      document.getElementById('questionEmoji').textContent = q.emoji;
+      document.getElementById('questionTag').innerHTML = renderAnnotatedHTML(q.tag);
+
+      // 渲染含空格的題目句子
+      const sentenceEl = document.getElementById('questionSentence');
+      sentenceEl.innerHTML =
+        renderAnnotatedHTML(q.parts[0]) +
+        `<span id="blankSlot" class="blank-slot">？</span>` +
+        renderAnnotatedHTML(q.parts[1]);
+
+      // 隨機排列選項
+      const shuffled = [...q.options].sort(() => Math.random() - 0.5);
+      const optContainer = document.getElementById('optionsContainer');
+      optContainer.innerHTML = '';
+
+      shuffled.forEach((optText, idx) => {
+        const wrapper = document.createElement('div');
+        wrapper.className = 'flex items-center gap-2';
+
+        const btn = document.createElement('button');
+        btn.className = 'option-btn flex-1 text-left px-4 py-3.5 rounded-2xl bg-white border-2 border-[#E6D5C3] text-lg sm:text-xl font-bold text-[#3A2A1D] shadow-sm flex items-center gap-2.5';
+        btn.dataset.option = optText;
+        btn.innerHTML = `<span class="w-7 h-7 rounded-full bg-[#FFF0E0] text-[#C86620] text-sm font-black flex items-center justify-center shrink-0">${String.fromCharCode(65 + idx)}</span>` + renderAnnotatedHTML(optText);
+        btn.onclick = () => handleAnswer(optText, btn);
+
+        // 每個選項獨立喇叭鈕
+        const spk = document.createElement('button');
+        spk.className = 'speak-btn w-10 h-10 rounded-xl bg-[#FAF2E8] border border-[#E6D5C3] text-[#8C6D53] hover:bg-[#FFF0E0] hover:text-[#C86620]';
+        spk.title = '朗讀選項';
+        spk.textContent = '🔊';
+        spk.onclick = (e) => {
+          e.stopPropagation();
+          speakText(optText);
+        };
+
+        wrapper.appendChild(btn);
+        wrapper.appendChild(spk);
+        optContainer.appendChild(wrapper);
+      });
+
+      // 隱藏回饋區
+      document.getElementById('feedbackBox').classList.add('hidden');
+
+      // 若開啟自動朗讀，則朗讀題目
+      if (ttsState.autoSpeak) {
+        setTimeout(() => speakCurrentQuestion(), 250);
+      }
+    }
+
+    function handleAnswer(selected, clickedBtn) {
+      if (gameState.answered) return;
+      gameState.answered = true;
+
+      const q = gameState.queue[gameState.currentIndex];
+      const isCorrect = selected === q.answer;
+      const blankSlot = document.getElementById('blankSlot');
+      const feedbackBox = document.getElementById('feedbackBox');
+      const feedbackHeader = document.getElementById('feedbackHeader');
+
+      // 鎖定所有選項並標示對錯
+      document.querySelectorAll('#optionsContainer .option-btn').forEach(btn => {
+        btn.disabled = true;
+        const val = btn.dataset.option;
+        if (val === q.answer) {
+          btn.classList.add('border-[#2E7D6F]', 'bg-[#E6F4F1]', 'text-[#2E7D6F]');
+        } else if (val === selected && !isCorrect) {
+          btn.classList.add('border-[#D94E41]', 'bg-[#FDECEC]', 'text-[#D94E41]');
+        } else {
+          btn.classList.add('opacity-55');
+        }
+      });
+
+      blankSlot.innerHTML = renderAnnotatedHTML(q.answer);
+
+      if (isCorrect) {
+        playSound('correct');
+        gameState.score += 10;
+        gameState.totalCorrectEver += 1;
+        document.getElementById('scoreDisplay').textContent = gameState.score;
+
+        blankSlot.classList.add('filled-correct');
+        feedbackBox.className = 'rounded-2xl p-4 sm:p-5 border-2 border-[#2E7D6F] bg-[#F2FBF9] space-y-3 animate-pop';
+        feedbackHeader.className = 'text-lg sm:text-xl font-black text-[#2E7D6F] flex items-center gap-2';
+        feedbackHeader.innerHTML = `<span>🎉</span>` + renderAnnotatedHTML('答對了！太棒了！');
+
+        checkBadgeUnlock();
+      } else {
+        playSound('wrong');
+        gameState.wrongQuestions.push(q);
+        blankSlot.classList.add('filled-wrong');
+        document.getElementById('questionCard').classList.add('animate-shake');
+        setTimeout(() => document.getElementById('questionCard').classList.remove('animate-shake'), 400);
+
+        feedbackBox.className = 'rounded-2xl p-4 sm:p-5 border-2 border-[#D94E41] bg-[#FFF5F5] space-y-3 animate-pop';
+        feedbackHeader.className = 'text-lg sm:text-xl font-black text-[#D94E41] flex items-center gap-2';
+        feedbackHeader.innerHTML = `<span>💪</span>` + renderAnnotatedHTML('好可惜，沒關係！看看正確答案吧！');
+      }
+
+      // 顯示完整句子與語法解析
+      document.getElementById('fullSentenceDisplay').innerHTML = renderAnnotatedHTML(q.fullSentence);
+      document.getElementById('explanationText').innerHTML = renderAnnotatedHTML(q.explanation);
+
+      // 更新下一題按鈕文字
+      const isLast = gameState.currentIndex === gameState.queue.length - 1;
+      document.getElementById('nextBtnText').innerHTML = renderAnnotatedHTML(isLast ? '看結算成績' : '下一題');
+
+      // 朗讀完整正確句子
+      if (ttsState.autoSpeak) {
+        setTimeout(() => speakText(q.fullSentence), 350);
+      }
+    }
+
+    function nextQuestion() {
+      window.speechSynthesis && window.speechSynthesis.cancel();
+      if (gameState.currentIndex < gameState.queue.length - 1) {
+        gameState.currentIndex++;
+        renderQuestion();
+      } else {
+        showResultScreen();
+      }
+    }
+
+    function speakCurrentQuestion() {
+      const q = gameState.queue[gameState.currentIndex];
+      if (!q) return;
+      speakText(q.parts[0] + '，' + q.parts[1]);
+    }
+
+    function speakCurrentFullSentence() {
+      const q = gameState.queue[gameState.currentIndex];
+      if (q) speakText(q.fullSentence);
+    }
+
+    function speakCurrentExplanation() {
+      const q = gameState.queue[gameState.currentIndex];
+      if (q) speakText(q.explanation);
+    }
+
+    /*************************************************************************
+     * 六、徽章解鎖與結算畫面
+     *************************************************************************/
+    function checkBadgeUnlock() {
+      BADGES.forEach(b => {
+        if (gameState.totalCorrectEver >= b.unlockAt && !gameState.unlockedBadges.has(b.id)) {
+          gameState.unlockedBadges.add(b.id);
+          showBadgeToast(b);
+        }
+      });
+      updateBadgeCountUI();
+    }
+
+    function showBadgeToast(badge) {
+      const toast = document.getElementById('badgeUnlockToast');
+      document.getElementById('toastEmoji').textContent = badge.emoji;
+      document.getElementById('toastName').innerHTML = renderAnnotatedHTML(badge.name);
+      toast.classList.remove('hidden');
+      setTimeout(() => toast.classList.add('hidden'), 3200);
+    }
+
+    function updateBadgeCountUI() {
+      document.getElementById('headerBadgeCount').textContent = `${gameState.unlockedBadges.size}/${BADGES.length}`;
+    }
+
+    function showResultScreen() {
+      document.getElementById('quizScreen').classList.add('hidden');
+      document.getElementById('resultScreen').classList.remove('hidden');
+
+      const total = gameState.queue.length;
+      const correctCount = total - gameState.wrongQuestions.length;
+      const ratio = correctCount / total;
+
+      let stars = '⭐';
+      let title = '台灣新旅客';
+      let comment = '繼續努力，多聽多練習就會越來越熟悉台灣人的習慣喔！';
+
+      if (ratio >= 0.9) {
+        stars = '⭐⭐⭐';
+        title = '台灣生活通專家';
+        comment = '太厲害了！你完全掌握了第二十一課的語法精髓！';
+      } else if (ratio >= 0.6) {
+        stars = '⭐⭐';
+        title = '台灣習慣迷';
+        comment = '表現很不錯喔！再複習一下錯題就能拿滿分了！';
+      }
+
+      document.getElementById('resultStars').textContent = stars;
+      document.getElementById('resultTitle').innerHTML = renderAnnotatedHTML(title);
+      document.getElementById('finalScore').textContent = `${gameState.score} / ${total * 10}`;
+      document.getElementById('resultComment').innerHTML = renderAnnotatedHTML(comment);
+
+      // 錯題複習鈕
+      const reviewBtn = document.getElementById('reviewWrongBtn');
+      if (gameState.wrongQuestions.length > 0) {
+        reviewBtn.classList.remove('hidden');
+      } else {
+        reviewBtn.classList.add('hidden');
+      }
+
+      // 顯示已收集徽章
+      const badgeBox = document.getElementById('resultBadges');
+      badgeBox.innerHTML = '';
+      BADGES.forEach(b => {
+        const unlocked = gameState.unlockedBadges.has(b.id);
+        const card = document.createElement('div');
+        card.className = `px-4 py-2.5 rounded-2xl border-2 flex items-center gap-2 ${unlocked ? 'bg-[#FFF6EB] border-[#E8833A]' : 'bg-gray-100 border-gray-200 opacity-45 grayscale'}`;
+        card.innerHTML = `<span class="text-2xl">${b.emoji}</span><span class="text-sm font-bold">${renderAnnotatedHTML(b.name)}</span>`;
+        badgeBox.appendChild(card);
+      });
+
+      if (ttsState.autoSpeak) {
+        speakText(`${title}！${comment}`);
+      }
+    }
+
+    /*************************************************************************
+     * 七、彈窗內容渲染（語法小錦囊 & 台灣習慣圖鑑）
+     *************************************************************************/
+    function renderGrammarModal() {
+      const items = [
+        {
+          title: "一、時間軸：以前／以後／的時候／本來……後來……",
+          desc: "用來表達事件發生的先後順序，或是原本與後來的變化。",
+          examples: [
+            "進台灣人家裡以前，大家都會先在門口脫鞋。",
+            "下班以後，很多台灣人喜歡去夜市買宵夜回家吃。",
+            "他本來不敢吃臭豆腐，後來在台灣住了半年，現在很愛吃。"
+          ]
+        },
+        {
+          title: "二、狀態改變的「了」",
+          desc: "放在句尾，表示和以前不一樣了，出現了新的習慣或狀態。",
+          examples: [
+            "來台灣以後，他天天帶折疊傘了。",
+            "以前他不會騎機車，現在他會騎機車去買早餐了。"
+          ]
+        },
+        {
+          title: "三、數量與程度變化：形容詞＋了＋數量詞／好多／好幾",
+          desc: "用來描述價格、體重、人數等具體的增加或減少。",
+          examples: [
+            "夜市這家有名的鹽酥雞，今年貴了十塊錢。",
+            "他來台灣天天吃宵夜，半年胖了好幾公斤。",
+            "週末去吃飯，排隊的人多了好多。"
+          ]
+        }
+      ];
+
+      const container = document.getElementById('grammarContent');
+      container.innerHTML = '';
+
+      items.forEach(item => {
+        const box = document.createElement('div');
+        box.className = 'p-4 rounded-2xl bg-white border-2 border-[#EFE0CE] space-y-2.5';
+
+        let exHtml = '';
+        item.examples.forEach(ex => {
+          exHtml += `
+            <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-[#FFFBF5] border border-[#F3E6D8]">
+              <div class="text-base text-[#3A2A1D]">${renderAnnotatedHTML(ex)}</div>
+              <button onclick="speakText('${ex}')" class="speak-btn w-9 h-9 rounded-full bg-[#FFF0E0] text-[#C86620] shrink-0">🔊</button>
+            </div>
+          `;
+        });
+
+        box.innerHTML = `
+          <h3 class="text-base sm:text-lg font-extrabold text-[#2E7D6F]">${renderAnnotatedHTML(item.title)}</h3>
+          <p class="text-sm text-[#6E5440]">${renderAnnotatedHTML(item.desc)}</p>
+          <div class="space-y-2 pt-1">${exHtml}</div>
+        `;
+        container.appendChild(box);
+      });
+    }
+
+    function renderBadgeModal() {
+      const grid = document.getElementById('badgeGrid');
+      grid.innerHTML = '';
+      BADGES.forEach(b => {
+        const unlocked = gameState.unlockedBadges.has(b.id);
+        const card = document.createElement('div');
+        card.className = `p-4 rounded-2xl border-2 text-center space-y-1.5 transition ${unlocked ? 'bg-[#FFF9F2] border-[#E8833A] shadow-sm' : 'bg-gray-100 border-gray-200 opacity-55 grayscale'}`;
+        card.innerHTML = `
+          <div class="text-4xl">${b.emoji}</div>
+          <div class="text-base font-extrabold text-[#3A2A1D]">${renderAnnotatedHTML(b.name)}</div>
+          <div class="text-xs text-[#7A624E]">${renderAnnotatedHTML(unlocked ? '已解鎖！' : b.desc)}</div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function openModal(id) {
+      if (id === 'grammarModal') renderGrammarModal();
+      if (id === 'badgeModal') renderBadgeModal();
+      document.getElementById(id).classList.remove('hidden');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+    }
+
+    // 初始化頁面
+    window.addEventListener('DOMContentLoaded', () => {
+      hydrateStaticAnnotations();
+      loadVoices();
+    });
+  </script>
+</body>
+</html>
