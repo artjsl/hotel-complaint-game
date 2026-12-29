@@ -1,0 +1,1358 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>環遊世界慶新年：Unit 20 語法大冒險</title>
+  <!-- 載入 Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- 載入 Noto Sans TC 繁體中文字體 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --gold: #fbbf24;
+      --gold-light: #fef08a;
+      --festive-red: #dc2626;
+      --night-top: #070b1e;
+      --night-mid: #111c44;
+      --night-bot: #1e1b4b;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: linear-gradient(160deg, var(--night-top) 0%, var(--night-mid) 52%, var(--night-bot) 100%);
+      color: #f8fafc;
+      min-height: 100vh;
+      overflow-x: hidden;
+      margin: 0;
+    }
+
+    /* 背景星光閃爍層 */
+    .stars-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background-image:
+        radial-gradient(2px 2px at 12% 18%, #fef08a, transparent),
+        radial-gradient(1.5px 1.5px at 28% 42%, #ffffff, transparent),
+        radial-gradient(2px 2px at 45% 15%, #fde047, transparent),
+        radial-gradient(1.5px 1.5px at 67% 28%, #ffffff, transparent),
+        radial-gradient(2.5px 2.5px at 84% 12%, #fef08a, transparent),
+        radial-gradient(1.5px 1.5px at 91% 45%, #ffffff, transparent),
+        radial-gradient(2px 2px at 18% 76%, #fde047, transparent),
+        radial-gradient(1.5px 1.5px at 56% 82%, #ffffff, transparent),
+        radial-gradient(2px 2px at 78% 68%, #fef08a, transparent);
+      animation: twinkle 4s ease-in-out infinite alternate;
+    }
+
+    @keyframes twinkle {
+      0% { opacity: 0.45; }
+      100% { opacity: 0.95; }
+    }
+
+    /* 煙火畫布 */
+    #fireworksCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* 玻璃擬態節慶卡片 */
+    .glass-card {
+      background: rgba(15, 23, 56, 0.78);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1.5px solid rgba(251, 191, 36, 0.35);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    }
+
+    /* 節慶按鈕樣式 */
+    .btn-gold {
+      background: linear-gradient(135deg, #f59e0b 0%, #fbbf24 50%, #d97706 100%);
+      color: #1e1b4b;
+      font-weight: 800;
+      box-shadow: 0 6px 20px rgba(245, 158, 11, 0.4), inset 0 1px 1px rgba(255, 255, 255, 0.6);
+      transition: transform 0.16s ease, box-shadow 0.16s ease, filter 0.16s ease;
+    }
+    .btn-gold:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.06);
+      box-shadow: 0 10px 26px rgba(245, 158, 11, 0.55);
+    }
+    .btn-gold:active {
+      transform: translateY(1px) scale(0.98);
+    }
+
+    .btn-red {
+      background: linear-gradient(135deg, #ef4444 0%, #dc2626 55%, #b91c1c 100%);
+      color: #fff;
+      font-weight: 700;
+      box-shadow: 0 6px 18px rgba(220, 38, 38, 0.4), inset 0 1px 1px rgba(255, 255, 255, 0.35);
+      transition: transform 0.16s ease, box-shadow 0.16s ease;
+    }
+    .btn-red:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 24px rgba(220, 38, 38, 0.55);
+    }
+    .btn-red:active {
+      transform: translateY(1px) scale(0.98);
+    }
+
+    /* 選項卡片 */
+    .option-card {
+      background: rgba(30, 41, 88, 0.85);
+      border: 2px solid rgba(148, 163, 184, 0.35);
+      transition: all 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+      cursor: pointer;
+    }
+    .option-card:hover:not(:disabled) {
+      border-color: #fbbf24;
+      background: rgba(45, 58, 118, 0.95);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 18px rgba(251, 191, 36, 0.2);
+    }
+    .option-card.selected {
+      border-color: #fbbf24;
+      background: rgba(251, 191, 36, 0.22);
+      box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.3);
+    }
+    .option-card.correct {
+      border-color: #34d399 !important;
+      background: rgba(16, 185, 129, 0.25) !important;
+      box-shadow: 0 0 20px rgba(52, 211, 153, 0.4) !important;
+    }
+    .option-card.wrong {
+      border-color: #f87171 !important;
+      background: rgba(239, 68, 68, 0.22) !important;
+      animation: shake 0.35s ease;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      50% { transform: translateX(6px); }
+      75% { transform: translateX(-4px); }
+    }
+
+    /* 印章蓋章動畫 */
+    @keyframes stampPop {
+      0% { transform: scale(2.2) rotate(-18deg); opacity: 0; }
+      60% { transform: scale(0.92) rotate(-6deg); opacity: 1; }
+      100% { transform: scale(1) rotate(-6deg); opacity: 1; }
+    }
+    .stamp-unlocked {
+      animation: stampPop 0.45s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+    }
+
+    /* 浮動動畫 */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    .float-slow {
+      animation: floatSlow 3.2s ease-in-out infinite;
+    }
+
+    /* 捲軸美化 */
+    ::-webkit-scrollbar { width: 8px; }
+    ::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.6); }
+    ::-webkit-scrollbar-thumb { background: rgba(251, 191, 36, 0.45); border-radius: 999px; }
+  </style>
+</head>
+<body class="relative selection:bg-amber-400 selection:text-slate-900">
+
+  <!-- 背景星光與煙火 Canvas -->
+  <div class="stars-bg"></div>
+  <canvas id="fireworksCanvas"></canvas>
+
+  <!-- 主容器 -->
+  <div class="relative z-10 max-w-4xl mx-auto px-3 sm:px-6 py-4 sm:py-6 min-h-screen flex flex-col">
+
+    <!-- 頂部狀態列 HUD -->
+    <header class="glass-card rounded-2xl px-3 sm:px-5 py-3 mb-4 sm:mb-6 flex flex-wrap items-center justify-between gap-2 sm:gap-4">
+      <!-- 左側：回首頁與分數/連擊 -->
+      <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
+        <button id="homeBtn" onclick="goHome()" title="回到主畫面"
+          class="px-3 py-2 rounded-xl bg-slate-800/80 hover:bg-slate-700 border border-amber-400/30 text-amber-300 font-bold text-sm flex items-center gap-1.5 transition">
+          <span>🎆</span><span class="hidden sm:inline">主選單</span>
+        </button>
+
+        <div class="flex items-center gap-2 bg-slate-900/70 px-3 py-1.5 rounded-xl border border-amber-400/25">
+          <span class="text-xs text-slate-300">分數</span>
+          <span id="scoreDisplay" class="text-lg sm:text-xl font-black text-amber-300 tabular-nums">0</span>
+        </div>
+
+        <div class="flex items-center gap-1.5 bg-slate-900/70 px-3 py-1.5 rounded-xl border border-rose-400/30">
+          <span class="text-xs text-rose-200">🔥 連擊</span>
+          <span id="comboDisplay" class="text-lg sm:text-xl font-black text-rose-400 tabular-nums">0</span>
+        </div>
+      </div>
+
+      <!-- 中間/右側：護照印章進度 + 錦囊 + 靜音 -->
+      <div class="flex items-center gap-2 flex-wrap">
+        <!-- 護照印章微型列 -->
+        <div id="hudStamps" class="flex items-center gap-1 bg-slate-900/70 px-2.5 py-1.5 rounded-xl border border-amber-400/25" title="跨年護照印章收集進度">
+          <!-- 由 JS 動態渲染 6 個國家印章 -->
+        </div>
+
+        <!-- Unit 20 語法小錦囊按鈕 -->
+        <button onclick="openGrammarModal()"
+          class="px-3 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/50 text-amber-200 font-bold text-xs sm:text-sm flex items-center gap-1.5 transition">
+          <span>📖</span><span>語法小錦囊</span>
+        </button>
+
+        <!-- 靜音開關 -->
+        <button id="muteBtn" onclick="toggleMute()" title="切換音效"
+          class="w-10 h-10 rounded-xl bg-slate-800/80 hover:bg-slate-700 border border-slate-500/40 flex items-center justify-center text-lg transition">
+          🔊
+        </button>
+      </div>
+    </header>
+
+    <!-- 畫面一：歡迎主畫面 -->
+    <main id="welcomeScreen" class="flex-1 flex flex-col justify-center">
+      <div class="glass-card rounded-3xl p-6 sm:p-10 text-center relative overflow-hidden">
+        <!-- 裝飾徽章 -->
+        <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-red-600/30 border border-amber-400/50 text-amber-200 text-xs sm:text-sm font-bold mb-4">
+          <span>🏮 《看圖學中文語法》Unit 20 互動教學</span>
+        </div>
+
+        <h1 class="text-3xl sm:text-5xl font-black tracking-tight mb-3 bg-gradient-to-r from-amber-200 via-yellow-300 to-rose-300 bg-clip-text text-transparent float-slow">
+          🎉 環遊世界慶新年
+        </h1>
+        <p class="text-lg sm:text-2xl font-bold text-amber-100 mb-4">
+          Unit 20 語法大冒險：你去過歐洲嗎？
+        </p>
+        <p class="text-slate-300 text-sm sm:text-base max-w-2xl mx-auto leading-relaxed mb-7">
+          點擊夜空施放煙火！跟著全球跨年旅行團，挑戰三大語法關卡，收集 <strong class="text-amber-300">台灣、義大利、法國、西班牙、北歐、日本</strong> 六大跨年護照印章，一起迎接新年快樂吧！
+        </p>
+
+        <!-- 三大關卡預覽卡片 -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 mb-8 text-left">
+          <div class="bg-slate-900/65 rounded-2xl p-4 border border-amber-400/25">
+            <div class="text-2xl mb-1">🛂 第一關</div>
+            <div class="font-bold text-amber-300 text-base">跨年經驗護照</div>
+            <div class="text-xs text-slate-300 mt-1">語法：<span class="text-white font-semibold">V過 / 沒V過</span><br>區分經驗與「已經V過了」</div>
+          </div>
+          <div class="bg-slate-900/65 rounded-2xl p-4 border border-amber-400/25">
+            <div class="text-2xl mb-1">✨ 第二關</div>
+            <div class="font-bold text-amber-300 text-base">全球新年印象</div>
+            <div class="text-xs text-slate-300 mt-1">語法：<span class="text-white font-semibold">又……又……</span><br>雙重形容與語法改錯</div>
+          </div>
+          <div class="bg-slate-900/65 rounded-2xl p-4 border border-amber-400/25">
+            <div class="text-2xl mb-1">🗓️ 第三關</div>
+            <div class="font-bold text-amber-300 text-base">跨年行程大作戰</div>
+            <div class="text-xs text-slate-300 mt-1">語法：<span class="text-white font-semibold">先……，再……</span><br>排列跨年活動時間順序</div>
+          </div>
+        </div>
+
+        <!-- 開始按鈕區 -->
+        <div class="flex flex-col items-center gap-4">
+          <button onclick="startFullAdventure()" class="btn-gold px-8 py-4 rounded-2xl text-lg sm:text-xl w-full sm:w-auto min-w-[260px]">
+            🚀 開始環遊世界（全三關）
+          </button>
+
+          <div class="w-full max-w-xl">
+            <p class="text-xs text-slate-400 mb-2">或是自由選擇單一關卡練習：</p>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              <button onclick="startSingleLevel(1)" class="px-4 py-3 rounded-xl bg-slate-800/80 hover:bg-slate-700 border border-amber-400/35 text-amber-200 font-bold text-sm transition">
+                🛂 第一關：V過
+              </button>
+              <button onclick="startSingleLevel(2)" class="px-4 py-3 rounded-xl bg-slate-800/80 hover:bg-slate-700 border border-amber-400/35 text-amber-200 font-bold text-sm transition">
+                ✨ 第二關：又…又…
+              </button>
+              <button onclick="startSingleLevel(3)" class="px-4 py-3 rounded-xl bg-slate-800/80 hover:bg-slate-700 border border-amber-400/35 text-amber-200 font-bold text-sm transition">
+                🗓️ 第三關：先…再…
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- 畫面二：遊戲進行畫面 -->
+    <section id="gameScreen" class="hidden flex-1 flex flex-col">
+      <div class="glass-card rounded-3xl p-5 sm:p-8 flex-1 flex flex-col justify-between">
+        <!-- 關卡標題與進度條 -->
+        <div>
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div class="flex items-center gap-2">
+              <span id="levelBadge" class="px-3 py-1 rounded-full bg-red-600/80 text-white text-xs sm:text-sm font-bold">第一關</span>
+              <h2 id="levelTitle" class="text-lg sm:text-2xl font-black text-amber-300">跨年經驗護照</h2>
+            </div>
+            <div class="flex items-center gap-2 text-sm font-bold text-slate-200">
+              <span id="questionCountryTag" class="px-2.5 py-1 rounded-lg bg-slate-800/90 border border-amber-400/30 text-amber-200 text-xs">🇹🇼 台灣</span>
+              <span id="progressText" class="tabular-nums">第 1 / 5 題</span>
+            </div>
+          </div>
+
+          <!-- 進度條 -->
+          <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden mb-6 border border-slate-700">
+            <div id="progressBar" class="h-full bg-gradient-to-r from-amber-400 to-rose-500 transition-all duration-500" style="width: 20%;"></div>
+          </div>
+
+          <!-- 題目情境區 -->
+          <div id="questionArea" class="mb-6">
+            <!-- 由 JS 動態填入題目與互動介面 -->
+          </div>
+        </div>
+
+        <!-- 即時回饋與下一步區 -->
+        <div id="feedbackBox" class="hidden rounded-2xl p-4 sm:p-5 border-2 transition-all">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex-1">
+              <div id="feedbackTitle" class="text-lg font-black mb-1"></div>
+              <div id="feedbackSentence" class="text-base sm:text-lg font-bold text-white mb-1"></div>
+              <div id="feedbackNote" class="text-xs sm:text-sm text-slate-200 leading-relaxed"></div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <button id="retryBtn" onclick="retryCurrentQuestion()" class="hidden px-4 py-2.5 rounded-xl bg-slate-700 hover:bg-slate-600 text-white font-bold text-sm transition">
+                🔄 再試一次
+              </button>
+              <button id="showAnswerBtn" onclick="revealAnswer()" class="hidden px-4 py-2.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/50 text-amber-200 font-bold text-sm transition">
+                💡 查看解析
+              </button>
+              <button id="nextBtn" onclick="nextQuestion()" class="hidden btn-gold px-6 py-3 rounded-xl text-base">
+                下一題 ➡️
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 畫面三：破關大結局（全球新年快樂慶典） -->
+    <section id="victoryScreen" class="hidden flex-1 flex flex-col justify-center">
+      <div class="glass-card rounded-3xl p-6 sm:p-10 text-center">
+        <div class="text-5xl sm:text-6xl mb-3 float-slow">🎆🎊🥂</div>
+        <h2 class="text-3xl sm:text-5xl font-black bg-gradient-to-r from-amber-200 via-yellow-300 to-rose-300 bg-clip-text text-transparent mb-2">
+          全球新年快樂大慶典！
+        </h2>
+        <p id="victorySubtitle" class="text-amber-100 text-base sm:text-lg font-medium mb-6">
+          恭喜你完成 Unit 20 語法大冒險，與全世界一起迎接美好新年！
+        </p>
+
+        <!-- 各國語言新年快樂輪播/牆 -->
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-3 mb-7">
+          <div class="bg-red-900/40 border border-amber-400/40 rounded-2xl p-3">
+            <div class="text-xs text-amber-200">🇹🇼 繁體中文</div>
+            <div class="text-lg font-black text-white">新年快樂！</div>
+          </div>
+          <div class="bg-slate-900/60 border border-amber-400/30 rounded-2xl p-3">
+            <div class="text-xs text-amber-200">🇯🇵 日文</div>
+            <div class="text-base sm:text-lg font-bold text-white">あけましておめでとう！</div>
+          </div>
+          <div class="bg-slate-900/60 border border-amber-400/30 rounded-2xl p-3">
+            <div class="text-xs text-amber-200">🇫🇷 法文</div>
+            <div class="text-lg font-bold text-white">Bonne Année !</div>
+          </div>
+          <div class="bg-slate-900/60 border border-amber-400/30 rounded-2xl p-3">
+            <div class="text-xs text-amber-200">🇮🇹 義大利文</div>
+            <div class="text-lg font-bold text-white">Buon Anno!</div>
+          </div>
+          <div class="bg-slate-900/60 border border-amber-400/30 rounded-2xl p-3">
+            <div class="text-xs text-amber-200">🇪🇸 西班牙文</div>
+            <div class="text-lg font-bold text-white">¡Feliz Año Nuevo!</div>
+          </div>
+          <div class="bg-slate-900/60 border border-amber-400/30 rounded-2xl p-3">
+            <div class="text-xs text-amber-200">🌍 英文</div>
+            <div class="text-lg font-bold text-white">Happy New Year!</div>
+          </div>
+        </div>
+
+        <!-- 成績統計 -->
+        <div class="grid grid-cols-3 gap-3 max-w-lg mx-auto mb-7">
+          <div class="bg-slate-900/75 rounded-2xl p-3 sm:p-4 border border-amber-400/30">
+            <div class="text-xs text-slate-400">總分</div>
+            <div id="finalScore" class="text-2xl sm:text-3xl font-black text-amber-300">0</div>
+          </div>
+          <div class="bg-slate-900/75 rounded-2xl p-3 sm:p-4 border border-emerald-400/30">
+            <div class="text-xs text-slate-400">一次答對率</div>
+            <div id="finalAccuracy" class="text-2xl sm:text-3xl font-black text-emerald-300">100%</div>
+          </div>
+          <div class="bg-slate-900/75 rounded-2xl p-3 sm:p-4 border border-rose-400/30">
+            <div class="text-xs text-slate-400">最高連擊</div>
+            <div id="finalMaxCombo" class="text-2xl sm:text-3xl font-black text-rose-400">0</div>
+          </div>
+        </div>
+
+        <!-- 護照印章牆 -->
+        <div class="bg-slate-900/70 rounded-2xl p-4 sm:p-5 border border-amber-400/30 mb-7">
+          <h3 class="text-sm sm:text-base font-bold text-amber-200 mb-3">🛂 我的跨年護照印章牆</h3>
+          <div id="victoryStampWall" class="grid grid-cols-3 sm:grid-cols-6 gap-2.5">
+            <!-- 由 JS 渲染 -->
+          </div>
+        </div>
+
+        <!-- 按鈕 -->
+        <div class="flex flex-wrap justify-center gap-3">
+          <button onclick="startFullAdventure()" class="btn-gold px-7 py-3.5 rounded-2xl text-base sm:text-lg">
+            🔄 再玩一次
+          </button>
+          <button onclick="goHome()" class="btn-red px-7 py-3.5 rounded-2xl text-base sm:text-lg">
+            🏠 回到主選單
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 頁尾小提示 -->
+    <footer class="text-center text-xs text-slate-400 mt-5 pb-2">
+      💡 小彩蛋：隨時點擊空白夜空即可施放跨年煙火！
+    </footer>
+  </div>
+
+  <!-- 📖 Unit 20 語法小錦囊彈窗 -->
+  <div id="grammarModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4" onclick="if(event.target===this) closeGrammarModal()">
+    <div class="glass-card rounded-3xl max-w-2xl w-full max-h-[88vh] overflow-y-auto p-6 sm:p-8 relative">
+      <button onclick="closeGrammarModal()" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold flex items-center justify-center transition">✕</button>
+
+      <h3 class="text-2xl font-black text-amber-300 mb-1">📖 Unit 20 語法小錦囊</h3>
+      <p class="text-xs sm:text-sm text-slate-300 mb-5">《看圖學中文語法》Unit 20：你去過歐洲嗎？</p>
+
+      <div class="space-y-4 text-sm sm:text-base">
+        <!-- 語法點 1 -->
+        <div class="bg-slate-900/75 rounded-2xl p-4 border border-amber-400/30">
+          <div class="font-black text-amber-300 text-base mb-1.5">1. 經驗表達：V + 過 / 沒 + V + 過</div>
+          <ul class="space-y-1 text-slate-200 list-disc list-inside">
+            <li>表示「曾經有過某種經驗」：<br><span class="text-amber-200">我<strong>去過</strong>義大利。／我看<strong>過</strong>法國電影。</span></li>
+            <li>否定用「沒 V 過」：<br><span class="text-amber-200">我<strong>沒去過</strong>歐洲。／他<strong>沒坐過</strong>飛機。</span></li>
+            <li class="text-rose-300 font-semibold">⚠️ 小心區分：「已經 V 過了」不是指人生經驗，而是表示「動作已經完成」：<br>
+              <span class="text-slate-200 font-normal">A：吃飯了沒有？這裡有餃子。<br>B：我（已經）<strong>吃過了</strong>，謝謝！</span>
+            </li>
+          </ul>
+        </div>
+
+        <!-- 語法點 2 -->
+        <div class="bg-slate-900/75 rounded-2xl p-4 border border-amber-400/30">
+          <div class="font-black text-amber-300 text-base mb-1.5">2. 同時具有兩種特質：又……又……</div>
+          <ul class="space-y-1 text-slate-200 list-disc list-inside">
+            <li>連接兩個形容詞或動詞片語：<br><span class="text-amber-200">我覺得北歐<strong>又</strong>乾淨<strong>又</strong>漂亮。</span><br><span class="text-amber-200">歐洲很多國家<strong>又</strong>有文化，<strong>又</strong>有歷史。</span></li>
+            <li class="text-rose-300 font-semibold">🚫 常見錯誤：「又……又……」中間<strong>不可以</strong>加上「很」！<br>
+              <span class="line-through text-slate-400 font-normal">又很乾淨又很漂亮</span> → ✅ <span class="text-emerald-300 font-normal">又乾淨又漂亮</span>
+            </li>
+          </ul>
+        </div>
+
+        <!-- 語法點 3 -->
+        <div class="bg-slate-900/75 rounded-2xl p-4 border border-amber-400/30">
+          <div class="font-black text-amber-300 text-base mb-1.5">3. 動作先後順序：先……，(然後)再……</div>
+          <ul class="space-y-1 text-slate-200 list-disc list-inside">
+            <li>同一主語先做 A 再做 B：<br><span class="text-amber-200">明年冬天我打算<strong>先</strong>去義大利，<strong>再</strong>去法國。</span></li>
+            <li>不同主語接續動作：<br><span class="text-amber-200">你<strong>先</strong>告訴我，（然後）我<strong>再</strong>告訴他。</span></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="mt-6 text-center">
+        <button onclick="closeGrammarModal()" class="btn-gold px-8 py-3 rounded-xl text-base">我知道了！繼續冒險</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 國家印章解鎖浮動通知 -->
+  <div id="stampToast" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-50 glass-card rounded-2xl px-5 py-3 border-2 border-amber-400 flex items-center gap-3 shadow-2xl">
+    <span id="stampToastIcon" class="text-3xl"></span>
+    <div>
+      <div class="text-xs text-amber-300 font-bold">🛂 獲得新護照印章！</div>
+      <div id="stampToastText" class="text-sm sm:text-base font-black text-white"></div>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================
+       1. Web Audio API 合成音效引擎（免外部音檔、不破音）
+    ========================================================= */
+    class SoundEngine {
+      constructor() {
+        this.ctx = null;
+        this.muted = false;
+      }
+
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      }
+
+      playTone(freq, duration, type = 'sine', volume = 0.14, delay = 0) {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime + delay;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.exponentialRampToValueAtTime(volume, now + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + duration + 0.02);
+      }
+
+      playClick() {
+        this.playTone(580, 0.06, 'triangle', 0.08);
+      }
+
+      playCorrect() {
+        this.playTone(523.25, 0.14, 'triangle', 0.15, 0);     // C5
+        this.playTone(659.25, 0.14, 'triangle', 0.15, 0.09);  // E5
+        this.playTone(783.99, 0.22, 'triangle', 0.16, 0.18);  // G5
+        this.playTone(1046.5, 0.35, 'sine', 0.15, 0.27);      // C6
+      }
+
+      playWrong() {
+        this.playTone(260, 0.16, 'sawtooth', 0.08, 0);
+        this.playTone(210, 0.24, 'sawtooth', 0.08, 0.12);
+      }
+
+      playFirework() {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+        // 使用短白噪音模擬煙火綻放聲
+        const bufferSize = this.ctx.sampleRate * 0.28;
+        const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.28));
+        }
+        const noise = this.ctx.createBufferSource();
+        noise.buffer = buffer;
+
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.value = 950;
+
+        const gain = this.ctx.createGain();
+        gain.gain.setValueAtTime(0.12, this.ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.28);
+
+        noise.connect(filter);
+        filter.connect(gain);
+        gain.connect(this.ctx.destination);
+        noise.start();
+      }
+
+      playFanfare() {
+        const notes = [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5];
+        const times = [0, 0.12, 0.24, 0.36, 0.54, 0.66];
+        notes.forEach((n, i) => this.playTone(n, 0.28, 'triangle', 0.16, times[i]));
+      }
+    }
+
+    const sound = new SoundEngine();
+
+    function toggleMute() {
+      sound.muted = !sound.muted;
+      document.getElementById('muteBtn').textContent = sound.muted ? '🔇' : '🔊';
+      if (!sound.muted) sound.playClick();
+    }
+
+    /* =========================================================
+       2. HTML5 Canvas 動態煙火與紙花特效
+    ========================================================= */
+    const canvas = document.getElementById('fireworksCanvas');
+    const ctx = canvas.getContext('2d');
+    let particles = [];
+    let celebrationInterval = null;
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    const fireworkColors = ['#fbbf24', '#f87171', '#34d399', '#60a5fa', '#f472b6', '#fde047', '#ffffff'];
+
+    function spawnFirework(x, y, count = 42, withSound = false) {
+      const baseColor = fireworkColors[Math.floor(Math.random() * fireworkColors.length)];
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.25;
+        const speed = 2 + Math.random() * 5.2;
+        particles.push({
+          x,
+          y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          alpha: 1,
+          decay: 0.014 + Math.random() * 0.015,
+          color: Math.random() > 0.3 ? baseColor : fireworkColors[Math.floor(Math.random() * fireworkColors.length)],
+          size: 2 + Math.random() * 2.8,
+          isConfetti: Math.random() > 0.72
+        });
+      }
+      if (withSound) sound.playFirework();
+    }
+
+    function launchRandomFirework(withSound = false) {
+      const x = canvas.width * (0.15 + Math.random() * 0.7);
+      const y = canvas.height * (0.12 + Math.random() * 0.42);
+      spawnFirework(x, y, 48, withSound);
+    }
+
+    function animateFireworks() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.065; // 重力
+        p.vx *= 0.985;
+        p.alpha -= p.decay;
+
+        if (p.alpha <= 0) {
+          particles.splice(i, 1);
+          continue;
+        }
+
+        ctx.save();
+        ctx.globalAlpha = p.alpha;
+        ctx.fillStyle = p.color;
+        if (p.isConfetti) {
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.alpha * 8);
+          ctx.fillRect(-p.size, -p.size * 0.5, p.size * 2, p.size);
+        } else {
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+      requestAnimationFrame(animateFireworks);
+    }
+
+    // 點擊空白夜空施放煙火
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('button') && !e.target.closest('.option-card') && !e.target.closest('.glass-card')) {
+        spawnFirework(e.clientX, e.clientY, 38, true);
+      }
+    });
+
+    /* =========================================================
+       3. 跨年護照印章資料與題庫（緊扣 Unit 20）
+    ========================================================= */
+    const COUNTRIES = [
+      { id: 'tw', name: '台灣', flag: '🇹🇼', greeting: '新年快樂' },
+      { id: 'it', name: '義大利', flag: '🇮🇹', greeting: 'Buon Anno' },
+      { id: 'fr', name: '法國', flag: '🇫🇷', greeting: 'Bonne Année' },
+      { id: 'es', name: '西班牙', flag: '🇪🇸', greeting: 'Feliz Año' },
+      { id: 'nordic', name: '北歐', flag: '🇸🇪', greeting: 'Gott Nytt År' },
+      { id: 'jp', name: '日本', flag: '🇯🇵', greeting: 'おめでとう' }
+    ];
+
+    const LEVELS = {
+      1: {
+        badge: '第一關',
+        title: '跨年經驗護照（V過 / 沒V過）',
+        questions: [
+          {
+            type: 'choice',
+            country: 'fr',
+            speaker: '👧 小美說：「歐洲的跨年煙火很有名，可是我還沒去。」',
+            prompt: '根據小美的話，請完成句子：她（　　　）歐洲。',
+            options: ['去過', '沒去過', '已經去過了', '不去過'],
+            answer: '沒去過',
+            fullSentence: '她沒去過歐洲。',
+            hint: '小美說「還沒去」，表示沒有去歐洲的經驗，否定要用「沒 + V + 過」喔！'
+          },
+          {
+            type: 'choice',
+            country: 'jp',
+            speaker: '👩 心美說：「日本除夕夜的鐘聲我會唱也會哼！」',
+            prompt: '根據心美的話，請完成句子：她（　　　）新年的鐘聲。',
+            options: ['聽過', '沒聽過', '不聽過', '見過'],
+            answer: '聽過',
+            fullSentence: '她聽過新年的鐘聲。',
+            hint: '心美會唱也會哼，表示她曾經有聽的經驗，用動詞「聽」加上「過」！'
+          },
+          {
+            type: 'choice',
+            country: 'es',
+            speaker: '👦 一成說：「西班牙跨年吃的十二顆葡萄很甜！」',
+            prompt: '根據一成的話，請完成句子：他（　　　）西班牙的跨年葡萄。',
+            options: ['沒吃過', '坐過', '吃過', '爬過'],
+            answer: '吃過',
+            fullSentence: '他吃過西班牙的跨年葡萄。',
+            hint: '一成知道葡萄很甜，表示他曾經品嚐過，選「吃過」！'
+          },
+          {
+            type: 'choice',
+            country: 'tw',
+            speaker: '👩 英愛說：「元旦阿里山上的日出風景非常美！」',
+            prompt: '根據英愛的話，請完成句子：她（　　　）山看新年日出。',
+            options: ['爬過', '沒爬過', '坐過', '聽過'],
+            answer: '爬過',
+            fullSentence: '她爬過山看新年日出。',
+            hint: '要搭配「山」，動詞用「爬」，表示有過經驗所以是「爬過」！'
+          },
+          {
+            type: 'choice',
+            country: 'tw',
+            speaker: '🥟 語法小陷阱！朋友問：「跨年飯吃了沒有？這裡有餃子。」',
+            prompt: '回答：「我已經（　　　），謝謝！」',
+            options: ['吃過了', '沒吃過', '去過', '吃過'],
+            answer: '吃過了',
+            fullSentence: '我已經吃過了，謝謝！',
+            hint: '注意！「已經 + V過 + 了」用來表示動作已經完成（不是在談人生經驗），所以要選「吃過了」！'
+          }
+        ]
+      },
+      2: {
+        badge: '第二關',
+        title: '全球新年印象（又……又……）',
+        questions: [
+          {
+            type: 'pickTwo',
+            country: 'nordic',
+            prompt: '請從下方選出 2 個合適的詞，完成句子：',
+            beforeBlank: '冬天去北歐跨年，那裡的雪景',
+            afterBlank: '。',
+            cards: ['可怕', '乾淨', '漂亮'],
+            correctPair: ['乾淨', '漂亮'],
+            fullSentence: '冬天去北歐跨年，那裡的雪景又乾淨又漂亮。',
+            hint: '想想看，大家喜歡北歐的雪景，應該會用哪兩個正面的形容詞呢？'
+          },
+          {
+            type: 'pickTwo',
+            country: 'it',
+            prompt: '請從下方選出 2 個合適的詞，完成句子：',
+            beforeBlank: '歐洲很多國家',
+            afterBlank: '，很適合新年旅行。',
+            cards: ['無聊', '有文化', '有歷史'],
+            correctPair: ['有文化', '有歷史'],
+            fullSentence: '歐洲很多國家又有文化，又有歷史，很適合新年旅行。',
+            hint: '「很適合新年旅行」是正面的評價，挑出兩個適合形容歐洲國家的優點吧！'
+          },
+          {
+            type: 'pickTwo',
+            country: 'es',
+            prompt: '請從下方選出 2 個合適的詞，完成句子：',
+            beforeBlank: '這家跨年餐廳的菜',
+            afterBlank: '，客人很多。',
+            cards: ['貴', '新鮮', '便宜'],
+            correctPair: ['新鮮', '便宜'],
+            fullSentence: '這家跨年餐廳的菜又新鮮又便宜，客人很多。',
+            hint: '因為「客人很多」，代表這家餐廳的菜品質好、價格又實惠喔！'
+          },
+          {
+            type: 'pickTwo',
+            country: 'jp',
+            prompt: '請從下方選出 2 個合適的詞，完成句子：',
+            beforeBlank: '這家跨年旅館',
+            afterBlank: '，我們住這家吧。',
+            cards: ['安全', '危險', '乾淨'],
+            correctPair: ['安全', '乾淨'],
+            fullSentence: '這家跨年旅館又安全又乾淨，我們住這家吧。',
+            hint: '「我們住這家吧」表示大家很滿意這家旅館，選出兩個讓旅客放心的條件！'
+          },
+          {
+            type: 'choice',
+            country: 'nordic',
+            speaker: '🔎 語法改錯大挑戰！哪一句才是正確的中文？',
+            prompt: '請選出語法完全正確的句子：',
+            options: [
+              '我覺得北歐又乾淨又漂亮。',
+              '我覺得北歐又很乾淨又很漂亮。'
+            ],
+            answer: '我覺得北歐又乾淨又漂亮。',
+            fullSentence: '我覺得北歐又乾淨又漂亮。',
+            hint: '記得 Unit 20 的重要規則：「又……又……」中間不可以加上「很」喔！'
+          }
+        ]
+      },
+      3: {
+        badge: '第三關',
+        title: '跨年行程大作戰（先……，再……）',
+        questions: [
+          {
+            type: 'orderTwo',
+            country: 'it',
+            prompt: '依時間順序點擊卡片，完成「先……，再……」的句子：',
+            prefix: '明年冬天我打算',
+            cards: [
+              { id: 'a', order: 1, emoji: '🇮🇹', time: '12/30', label: '去義大利', clause: '先去義大利' },
+              { id: 'b', order: 2, emoji: '🇫🇷', time: '1/1', label: '去法國', clause: '再去法國' }
+            ],
+            fullSentence: '明年冬天我打算先去義大利，再去法國。',
+            hint: '看清楚日期喔！12/30 比 1/1 早，所以要先點「12/30 去義大利」！'
+          },
+          {
+            type: 'orderTwo',
+            country: 'tw',
+            prompt: '依時間順序點擊卡片，完成跨年晚會行程：',
+            prefix: '跨年晚會上，他們',
+            cards: [
+              { id: 'a', order: 1, emoji: '🎤', time: '20:00', label: '唱歌', clause: '先唱歌' },
+              { id: 'b', order: 2, emoji: '💃', time: '22:00', label: '跳舞', clause: '再跳舞' }
+            ],
+            fullSentence: '跨年晚會上，他們先唱歌，再跳舞。',
+            hint: '20:00 是晚上八點，22:00 是晚上十點，先點較早的活動喔！'
+          },
+          {
+            type: 'orderTwo',
+            country: 'jp',
+            prompt: '依時間順序點擊卡片，完成小芳的新年早晨：',
+            prefix: '新年早晨，小芳',
+            cards: [
+              { id: 'a', order: 1, emoji: '📮', time: '08:00', label: '寄新年明信片', clause: '先寄信' },
+              { id: 'b', order: 2, emoji: '🍽️', time: '08:30', label: '吃早餐', clause: '再吃飯' }
+            ],
+            fullSentence: '新年早晨，小芳先寄信，再吃飯。',
+            hint: '08:00 在 08:30 之前，所以小芳是先寄信，再吃飯！'
+          },
+          {
+            type: 'orderTwo',
+            country: 'fr',
+            prompt: '依動作順序點擊卡片，完成搭公車去跨年廣場的句子：',
+            prefix: '公車到站了，',
+            cards: [
+              { id: 'a', order: 1, emoji: '👵', time: '步驟 1', label: '奶奶走下來', clause: '奶奶先下車' },
+              { id: 'b', order: 2, emoji: '👧', time: '步驟 2', label: '心怡跟著下來', clause: '心怡再下車' }
+            ],
+            fullSentence: '公車到站了，奶奶先下車，心怡再下車。',
+            hint: '奶奶先走下來，心怡才跟著下來，所以要先點步驟 1 喔！'
+          },
+          {
+            type: 'orderTwo',
+            country: 'es',
+            prompt: '依接力順序點擊卡片，完成全球新年祝賀接力：',
+            prefix: '新年快樂接力：',
+            cards: [
+              { id: 'a', order: 1, emoji: '🗣️', time: '步驟 1', label: '你告訴我「新年快樂」', clause: '你先告訴我' },
+              { id: 'b', order: 2, emoji: '💬', time: '步驟 2', label: '我告訴他「新年快樂」', clause: '我再告訴他' }
+            ],
+            fullSentence: '你先告訴我，（然後）我再告訴他。',
+            hint: '接力順序是：你 → 我 → 他，所以先點「你告訴我」！'
+          }
+        ]
+      }
+    };
+
+    /* =========================================================
+       4. 遊戲狀態管理
+    ========================================================= */
+    const state = {
+      mode: 'full',          // 'full' | 'single'
+      currentLevel: 1,
+      currentQIndex: 0,
+      score: 0,
+      combo: 0,
+      maxCombo: 0,
+      firstTryCorrect: 0,
+      totalQuestionsAnswered: 0,
+      hasTriedCurrent: false,
+      answeredCurrent: false,
+      unlockedStamps: new Set(),
+      // 第二關與第三關暫存選擇
+      selectedCards: [],
+      shuffledOrderCards: []
+    };
+
+    const encouragements = [
+      '太棒了！新年好運滿滿！🎉',
+      '完全正確！語法大師就是你！🌟',
+      '答對了！煙火為你綻放！🎆',
+      '好厲害！繼續環遊世界！✈️'
+    ];
+
+    /* =========================================================
+       5. 畫面切換與 HUD 更新
+    ========================================================= */
+    function showScreen(screenId) {
+      ['welcomeScreen', 'gameScreen', 'victoryScreen'].forEach(id => {
+        document.getElementById(id).classList.add('hidden');
+      });
+      document.getElementById(screenId).classList.remove('hidden');
+
+      if (screenId === 'victoryScreen') {
+        startCelebrationFireworks();
+      } else {
+        stopCelebrationFireworks();
+      }
+    }
+
+    function updateHUD() {
+      document.getElementById('scoreDisplay').textContent = state.score;
+      document.getElementById('comboDisplay').textContent = state.combo;
+
+      const hudStamps = document.getElementById('hudStamps');
+      hudStamps.innerHTML = COUNTRIES.map(c => {
+        const unlocked = state.unlockedStamps.has(c.id);
+        return `<span title="${c.name}${unlocked ? '（已收集）' : '（未收集）'}"
+          class="inline-flex items-center justify-center w-6 h-6 sm:w-7 sm:h-7 rounded-full text-sm sm:text-base transition ${
+            unlocked ? 'bg-amber-400/25 ring-1 ring-amber-300 scale-105' : 'opacity-30 grayscale'
+          }">${c.flag}</span>`;
+      }).join('');
+    }
+
+    function unlockStamp(countryId) {
+      if (!state.unlockedStamps.has(countryId)) {
+        state.unlockedStamps.add(countryId);
+        updateHUD();
+        const c = COUNTRIES.find(x => x.id === countryId);
+        if (c) {
+          const toast = document.getElementById('stampToast');
+          document.getElementById('stampToastIcon').textContent = c.flag;
+          document.getElementById('stampToastText').textContent = `${c.name}跨年印章（${c.greeting}）`;
+          toast.classList.remove('hidden');
+          clearTimeout(toast._timer);
+          toast._timer = setTimeout(() => toast.classList.add('hidden'), 2600);
+        }
+      }
+    }
+
+    function goHome() {
+      sound.playClick();
+      showScreen('welcomeScreen');
+    }
+
+    function openGrammarModal() {
+      sound.playClick();
+      document.getElementById('grammarModal').classList.remove('hidden');
+    }
+
+    function closeGrammarModal() {
+      sound.playClick();
+      document.getElementById('grammarModal').classList.add('hidden');
+    }
+
+    /* =========================================================
+       6. 開始遊戲與渲染題目
+    ========================================================= */
+    function resetStats() {
+      state.score = 0;
+      state.combo = 0;
+      state.maxCombo = 0;
+      state.firstTryCorrect = 0;
+      state.totalQuestionsAnswered = 0;
+      state.unlockedStamps.clear();
+      updateHUD();
+    }
+
+    function startFullAdventure() {
+      sound.playClick();
+      resetStats();
+      state.mode = 'full';
+      state.currentLevel = 1;
+      state.currentQIndex = 0;
+      showScreen('gameScreen');
+      renderQuestion();
+      launchRandomFirework(true);
+    }
+
+    function startSingleLevel(levelNum) {
+      sound.playClick();
+      resetStats();
+      state.mode = 'single';
+      state.currentLevel = levelNum;
+      state.currentQIndex = 0;
+      showScreen('gameScreen');
+      renderQuestion();
+      launchRandomFirework(true);
+    }
+
+    function renderQuestion() {
+      const level = LEVELS[state.currentLevel];
+      const q = level.questions[state.currentQIndex];
+      const country = COUNTRIES.find(c => c.id === q.country) || COUNTRIES[0];
+
+      state.hasTriedCurrent = false;
+      state.answeredCurrent = false;
+      state.selectedCards = [];
+
+      // 更新標題與進度
+      document.getElementById('levelBadge').textContent = level.badge;
+      document.getElementById('levelTitle').textContent = level.title;
+      document.getElementById('questionCountryTag').textContent = `${country.flag} ${country.name}站`;
+      document.getElementById('progressText').textContent = `第 ${state.currentQIndex + 1} / ${level.questions.length} 題`;
+      document.getElementById('progressBar').style.width = `${((state.currentQIndex + 1) / level.questions.length) * 100}%`;
+
+      // 隱藏回饋框
+      const fb = document.getElementById('feedbackBox');
+      fb.classList.add('hidden');
+
+      const area = document.getElementById('questionArea');
+
+      if (q.type === 'choice') {
+        renderChoiceQuestion(area, q);
+      } else if (q.type === 'pickTwo') {
+        renderPickTwoQuestion(area, q);
+      } else if (q.type === 'orderTwo') {
+        renderOrderTwoQuestion(area, q);
+      }
+    }
+
+    // 題型 1：情境選擇題（第一關 & 第二關改錯題）
+    function renderChoiceQuestion(area, q) {
+      area.innerHTML = `
+        <div class="bg-slate-900/70 rounded-2xl p-4 sm:p-6 border border-amber-400/25 mb-5">
+          ${q.speaker ? `<div class="text-amber-200 font-bold text-base sm:text-lg mb-2">${q.speaker}</div>` : ''}
+          <div class="text-white text-lg sm:text-2xl font-black leading-relaxed">${q.prompt}</div>
+        </div>
+        <div class="grid grid-cols-1 ${q.options.length > 2 ? 'sm:grid-cols-2' : ''} gap-3">
+          ${q.options.map((opt, idx) => `
+            <button onclick="handleChoiceAnswer(this, '${opt.replace(/'/g, "\\'")}')"
+              class="option-card rounded-2xl p-4 sm:p-5 text-left flex items-center gap-3 text-base sm:text-xl font-bold text-white">
+              <span class="w-8 h-8 rounded-full bg-amber-400/20 text-amber-300 flex items-center justify-center text-sm font-black shrink-0">
+                ${String.fromCharCode(65 + idx)}
+              </span>
+              <span>${opt}</span>
+            </button>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function handleChoiceAnswer(btnEl, selected) {
+      if (state.answeredCurrent) return;
+      const q = LEVELS[state.currentLevel].questions[state.currentQIndex];
+
+      if (selected === q.answer) {
+        btnEl.classList.add('correct');
+        onQuestionCorrect(q);
+      } else {
+        btnEl.classList.add('wrong');
+        onQuestionWrong(q);
+      }
+    }
+
+    // 題型 2：選出 2 個合適詞組成「又……又……」（第二關）
+    function renderPickTwoQuestion(area, q) {
+      area.innerHTML = `
+        <div class="bg-slate-900/70 rounded-2xl p-4 sm:p-6 border border-amber-400/25 mb-5">
+          <div class="text-amber-300 text-sm font-bold mb-2">✨ ${q.prompt}</div>
+          <div class="text-white text-lg sm:text-2xl font-black leading-relaxed">
+            ${q.beforeBlank}
+            <span class="inline-block px-3 py-1 mx-1 rounded-xl bg-amber-400/20 border border-amber-400/50 text-amber-200">
+              又 <span id="slot1" class="underline decoration-dotted">＿＿</span> 又 <span id="slot2" class="underline decoration-dotted">＿＿</span>
+            </span>
+            ${q.afterBlank}
+          </div>
+        </div>
+        <div class="grid grid-cols-3 gap-3 mb-4">
+          ${q.cards.map(word => `
+            <button onclick="togglePickTwoCard(this, '${word}')"
+              class="option-card rounded-2xl py-4 sm:py-5 px-3 text-center text-lg sm:text-xl font-black text-white">
+              ${word}
+            </button>
+          `).join('')}
+        </div>
+        <div class="text-center">
+          <button id="submitPickTwoBtn" onclick="checkPickTwoAnswer()" disabled
+            class="btn-gold px-8 py-3 rounded-xl text-base opacity-45 cursor-not-allowed">
+            ✅ 確認組合
+          </button>
+        </div>
+      `;
+    }
+
+    function togglePickTwoCard(btnEl, word) {
+      if (state.answeredCurrent) return;
+      sound.playClick();
+
+      const idx = state.selectedCards.indexOf(word);
+      if (idx > -1) {
+        state.selectedCards.splice(idx, 1);
+        btnEl.classList.remove('selected');
+      } else {
+        if (state.selectedCards.length >= 2) return;
+        state.selectedCards.push(word);
+        btnEl.classList.add('selected');
+      }
+
+      document.getElementById('slot1').textContent = state.selectedCards[0] || '＿＿';
+      document.getElementById('slot2').textContent = state.selectedCards[1] || '＿＿';
+
+      const submitBtn = document.getElementById('submitPickTwoBtn');
+      if (state.selectedCards.length === 2) {
+        submitBtn.disabled = false;
+        submitBtn.classList.remove('opacity-45', 'cursor-not-allowed');
+      } else {
+        submitBtn.disabled = true;
+        submitBtn.classList.add('opacity-45', 'cursor-not-allowed');
+      }
+    }
+
+    function checkPickTwoAnswer() {
+      if (state.answeredCurrent || state.selectedCards.length !== 2) return;
+      const q = LEVELS[state.currentLevel].questions[state.currentQIndex];
+      const isCorrect = q.correctPair.every(w => state.selectedCards.includes(w));
+
+      if (isCorrect) {
+        document.querySelectorAll('#questionArea .option-card.selected').forEach(el => el.classList.add('correct'));
+        onQuestionCorrect(q);
+      } else {
+        document.querySelectorAll('#questionArea .option-card.selected').forEach(el => el.classList.add('wrong'));
+        onQuestionWrong(q);
+      }
+    }
+
+    // 題型 3：點擊排列順序「先……，再……」（第三關）
+    function renderOrderTwoQuestion(area, q) {
+      // 隨機打亂兩張卡片顯示順序（確保玩家需要看時間/步驟判斷）
+      state.shuffledOrderCards = [...q.cards].sort(() => Math.random() - 0.5);
+
+      area.innerHTML = `
+        <div class="bg-slate-900/70 rounded-2xl p-4 sm:p-6 border border-amber-400/25 mb-5">
+          <div class="text-amber-300 text-sm font-bold mb-2">🗓️ ${q.prompt}</div>
+          <div class="text-white text-lg sm:text-2xl font-black leading-relaxed">
+            ${q.prefix}
+            <span id="orderSlot1" class="inline-block px-3 py-1 mx-1 rounded-xl bg-amber-400/20 border border-amber-400/50 text-amber-200">（先＿＿＿）</span>，
+            <span id="orderSlot2" class="inline-block px-3 py-1 mx-1 rounded-xl bg-rose-400/20 border border-rose-400/50 text-rose-200">（再＿＿＿）</span>。
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
+          ${state.shuffledOrderCards.map(card => `
+            <button onclick="selectOrderCard(this, '${card.id}')" data-id="${card.id}"
+              class="option-card rounded-2xl p-5 flex items-center gap-4 text-left">
+              <div class="text-4xl sm:text-5xl">${card.emoji}</div>
+              <div>
+                <div class="inline-block px-2.5 py-0.5 rounded-full bg-amber-400/25 text-amber-300 text-xs font-bold mb-1">${card.time}</div>
+                <div class="text-lg sm:text-xl font-black text-white">${card.label}</div>
+              </div>
+            </button>
+          `).join('')}
+        </div>
+        <div class="text-center">
+          <button onclick="resetOrderSelection()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold transition">
+            ↺ 重新選擇順序
+          </button>
+        </div>
+      `;
+    }
+
+    function selectOrderCard(btnEl, cardId) {
+      if (state.answeredCurrent) return;
+      if (state.selectedCards.includes(cardId)) return;
+
+      sound.playClick();
+      const q = LEVELS[state.currentLevel].questions[state.currentQIndex];
+      const card = q.cards.find(c => c.id === cardId);
+
+      state.selectedCards.push(cardId);
+      btnEl.classList.add('selected');
+
+      if (state.selectedCards.length === 1) {
+        document.getElementById('orderSlot1').textContent = `1️⃣ ${card.label}`;
+      } else if (state.selectedCards.length === 2) {
+        document.getElementById('orderSlot2').textContent = `2️⃣ ${card.label}`;
+        // 自動檢查順序
+        const firstCard = q.cards.find(c => c.id === state.selectedCards[0]);
+        const secondCard = q.cards.find(c => c.id === state.selectedCards[1]);
+
+        if (firstCard.order === 1 && secondCard.order === 2) {
+          document.getElementById('orderSlot1').textContent = firstCard.clause;
+          document.getElementById('orderSlot2').textContent = secondCard.clause;
+          document.querySelectorAll('#questionArea .option-card').forEach(el => el.classList.add('correct'));
+          onQuestionCorrect(q);
+        } else {
+          document.querySelectorAll('#questionArea .option-card').forEach(el => el.classList.add('wrong'));
+          onQuestionWrong(q);
+        }
+      }
+    }
+
+    function resetOrderSelection() {
+      if (state.answeredCurrent) return;
+      sound.playClick();
+      state.selectedCards = [];
+      document.querySelectorAll('#questionArea .option-card').forEach(el => {
+        el.classList.remove('selected', 'wrong');
+      });
+      document.getElementById('orderSlot1').textContent = '（先＿＿＿）';
+      document.getElementById('orderSlot2').textContent = '（再＿＿＿）';
+    }
+
+    /* =========================================================
+       7. 答題回饋與流程控制
+    ========================================================= */
+    function onQuestionCorrect(q) {
+      state.answeredCurrent = true;
+      state.totalQuestionsAnswered++;
+
+      if (!state.hasTriedCurrent) {
+        state.firstTryCorrect++;
+        state.combo++;
+        if (state.combo > state.maxCombo) state.maxCombo = state.combo;
+        state.score += 100 + (state.combo - 1) * 20;
+      } else {
+        state.score += 50;
+      }
+
+      updateHUD();
+      unlockStamp(q.country);
+      sound.playCorrect();
+      launchRandomFirework(true);
+      setTimeout(() => launchRandomFirework(false), 260);
+
+      const fb = document.getElementById('feedbackBox');
+      fb.className = 'rounded-2xl p-4 sm:p-5 border-2 border-emerald-400/70 bg-emerald-950/60 mt-2';
+      document.getElementById('feedbackTitle').textContent = encouragements[Math.floor(Math.random() * encouragements.length)];
+      document.getElementById('feedbackTitle').className = 'text-lg font-black text-emerald-300 mb-1';
+      document.getElementById('feedbackSentence').textContent = `✅ 完整例句：${q.fullSentence}`;
+      document.getElementById('feedbackNote').textContent = '太讚了！你成功掌握了這個 Unit 20 語法點！';
+
+      document.getElementById('retryBtn').classList.add('hidden');
+      document.getElementById('showAnswerBtn').classList.add('hidden');
+      const nextBtn = document.getElementById('nextBtn');
+      nextBtn.classList.remove('hidden');
+
+      const level = LEVELS[state.currentLevel];
+      const isLastInLevel = state.currentQIndex === level.questions.length - 1;
+      if (isLastInLevel) {
+        nextBtn.textContent = (state.mode === 'full' && state.currentLevel < 3) ? '前進下一關 🚀' : '進入新年大慶典 🎆';
+      } else {
+        nextBtn.textContent = '下一題 ➡️';
+      }
+    }
+
+    function onQuestionWrong(q) {
+      state.hasTriedCurrent = true;
+      state.combo = 0;
+      updateHUD();
+      sound.playWrong();
+
+      const fb = document.getElementById('feedbackBox');
+      fb.className = 'rounded-2xl p-4 sm:p-5 border-2 border-rose-400/70 bg-rose-950/60 mt-2';
+      document.getElementById('feedbackTitle').textContent = '差一點點！別灰心 💪';
+      document.getElementById('feedbackTitle').className = 'text-lg font-black text-rose-300 mb-1';
+      document.getElementById('feedbackSentence').textContent = '';
+      document.getElementById('feedbackNote').textContent = `💡 語法小提示：${q.hint}`;
+
+      document.getElementById('retryBtn').classList.remove('hidden');
+      document.getElementById('showAnswerBtn').classList.remove('hidden');
+      document.getElementById('nextBtn').classList.add('hidden');
+    }
+
+    function retryCurrentQuestion() {
+      sound.playClick();
+      state.selectedCards = [];
+      document.getElementById('feedbackBox').classList.add('hidden');
+      const q = LEVELS[state.currentLevel].questions[state.currentQIndex];
+      const area = document.getElementById('questionArea');
+      if (q.type === 'choice') {
+        document.querySelectorAll('#questionArea .option-card').forEach(el => el.classList.remove('wrong', 'selected'));
+      } else if (q.type === 'pickTwo') {
+        renderPickTwoQuestion(area, q);
+      } else if (q.type === 'orderTwo') {
+        renderOrderTwoQuestion(area, q);
+      }
+    }
+
+    function revealAnswer() {
+      sound.playClick();
+      const q = LEVELS[state.currentLevel].questions[state.currentQIndex];
+      state.answeredCurrent = true;
+      state.totalQuestionsAnswered++;
+
+      const fb = document.getElementById('feedbackBox');
+      fb.className = 'rounded-2xl p-4 sm:p-5 border-2 border-amber-400/70 bg-amber-950/50 mt-2';
+      document.getElementById('feedbackTitle').textContent = '📖 語法解析';
+      document.getElementById('feedbackTitle').className = 'text-lg font-black text-amber-300 mb-1';
+      document.getElementById('feedbackSentence').textContent = `正確句子：${q.fullSentence}`;
+      document.getElementById('feedbackNote').textContent = q.hint;
+
+      document.getElementById('retryBtn').classList.add('hidden');
+      document.getElementById('showAnswerBtn').classList.add('hidden');
+      document.getElementById('nextBtn').classList.remove('hidden');
+    }
+
+    function nextQuestion() {
+      sound.playClick();
+      const level = LEVELS[state.currentLevel];
+
+      if (state.currentQIndex < level.questions.length - 1) {
+        state.currentQIndex++;
+        renderQuestion();
+      } else if (state.mode === 'full' && state.currentLevel < 3) {
+        state.currentLevel++;
+        state.currentQIndex = 0;
+        sound.playFanfare();
+        launchRandomFirework(true);
+        renderQuestion();
+      } else {
+        showVictoryScreen();
+      }
+    }
+
+    /* =========================================================
+       8. 破關慶典畫面
+    ========================================================= */
+    function showVictoryScreen() {
+      sound.playFanfare();
+      showScreen('victoryScreen');
+
+      const acc = state.totalQuestionsAnswered > 0
+        ? Math.round((state.firstTryCorrect / state.totalQuestionsAnswered) * 100)
+        : 100;
+
+      document.getElementById('finalScore').textContent = state.score;
+      document.getElementById('finalAccuracy').textContent = `${acc}%`;
+      document.getElementById('finalMaxCombo').textContent = state.maxCombo;
+
+      const wall = document.getElementById('victoryStampWall');
+      wall.innerHTML = COUNTRIES.map(c => {
+        const unlocked = state.unlockedStamps.has(c.id);
+        return `
+          <div class="rounded-2xl p-3 border text-center ${
+            unlocked
+              ? 'bg-amber-400/15 border-amber-400/60 stamp-unlocked'
+              : 'bg-slate-800/40 border-slate-700 opacity-40 grayscale'
+          }">
+            <div class="text-3xl mb-1">${c.flag}</div>
+            <div class="text-xs font-bold text-amber-200">${c.name}</div>
+            <div class="text-[10px] text-slate-300 mt-0.5">${unlocked ? '✅ 已收集' : '未解鎖'}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function startCelebrationFireworks() {
+      stopCelebrationFireworks();
+      launchRandomFirework(true);
+      celebrationInterval = setInterval(() => {
+        launchRandomFirework(false);
+      }, 850);
+    }
+
+    function stopCelebrationFireworks() {
+      if (celebrationInterval) {
+        clearInterval(celebrationInterval);
+        celebrationInterval = null;
+      }
+    }
+
+    /* =========================================================
+       9. 初始化啟動
+    ========================================================= */
+    window.onload = function () {
+      updateHUD();
+      animateFireworks();
+      // 進場施放兩發歡迎煙火
+      setTimeout(() => launchRandomFirework(false), 350);
+      setTimeout(() => launchRandomFirework(false), 850);
+    };
+  </script>
+</body>
+</html>
