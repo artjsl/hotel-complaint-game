@@ -202,8 +202,9 @@ function pickVoice(who){
 }
 function stopAudio(){ token++; if(cur){cur.pause();cur=null} if('speechSynthesis' in window) speechSynthesis.cancel() }
 function playFile(src){ return new Promise((ok,no)=>{ const a=new Audio(src); cur=a; a.onended=()=>ok(true); a.onerror=()=>no(); a.play().catch(no) }) }
-function speakTTS(text,who){ return new Promise(ok=>{ if(!('speechSynthesis' in window)) return ok(false);
- const u=new SpeechSynthesisUtterance(text); const v=pickVoice(who); if(v) u.voice=v; u.lang='zh-TW'; u.rate=.85; u.onend=()=>ok(true); u.onerror=()=>ok(false); speechSynthesis.speak(u) }) }
+function speakTTS(text,who){ return new Promise(ok=>{ loadVoices(); if(!('speechSynthesis' in window) || !pickVoice(who)) return ok(false);
+ const u=new SpeechSynthesisUtterance(text); u.voice=pickVoice(who); u.lang='zh-TW'; u.rate=.85; let done=false; const fin=r=>{ if(!done){done=true; ok(r)} };
+ u.onend=()=>fin(true); u.onerror=()=>fin(false); setTimeout(()=>fin(true), 2500+text.length*450); speechSynthesis.speak(u) }) }
 async function playQ(q){
  stopAudio(); const my=++token; const b=$('#play'); if(b) b.disabled=true;
  let info=[];
